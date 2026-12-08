@@ -1,1 +1,8 @@
-{"name":"Cinemetics & Handauts","version":"0.1.0","manifest_version":1,"background_url":"/ficha-ordem-paranormal-owlbear/cinemetics/background.html","action":{"title":"Cinemetics & Handauts","icon":"/ficha-ordem-paranormal-owlbear/cinemetics/icon.svg","popover":"/ficha-ordem-paranormal-owlbear/cinemetics/index.html","height":720,"width":420},"permissions":[{"name":"autoplay","reason":"Reproduzir vídeos apresentados pelo mestre."}]}
+{
+  "name": "Cinemetics & Handauts",
+  "version": "0.2.0",
+  "permissions": [{"name":"autoplay","reason":"Reproduzir vídeos apresentados pelo mestre."}],
+  "manifest_version": 1,
+  "background_url": "/ficha-ordem-paranormal-owlbear/cinemetics/background.html",
+  "action": {"title":"Cinemetics & Handauts","icon":"/ficha-ordem-paranormal-owlbear/cinemetics/icon.svg","popover":"/ficha-ordem-paranormal-owlbear/cinemetics/index.html","height":720,"width":420}
+}
