@@ -1,6 +1,6 @@
 {
   "name": "Cinemetics & Handauts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "permissions": [{"name":"autoplay","reason":"Reproduzir vídeos apresentados pelo mestre."}],
   "manifest_version": 1,
   "background_url": "/ficha-ordem-paranormal-owlbear/cinemetics/background.html",
