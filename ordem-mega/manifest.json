@@ -2,6 +2,7 @@
   "name": "Ordem Paranormal 2 Fichas",
   "version": "2.0.0",
   "manifest_version": 1,
+  "background_url": "/ficha-ordem-paranormal-owlbear/ordem-mega/background.html",
   "action": {
     "title": "Ordem Paranormal 2 Fichas",
     "icon": "/ficha-ordem-paranormal-owlbear/ordem-mega/icon.svg",
