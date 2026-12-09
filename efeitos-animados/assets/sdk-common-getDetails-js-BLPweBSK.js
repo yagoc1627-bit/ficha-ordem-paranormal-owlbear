@@ -1,0 +1,1 @@
+import{d as a}from"./vendor-js-base64-CAH33-TS.js";function d(){const r=new URLSearchParams(window.location.search).get("obrref");let o="",t="";if(r){const e=a(r).split(" ");e.length===2&&(o=e[0],t=e[1])}return{origin:o,roomId:t}}export{d as g};

@@ -1,0 +1,1 @@
+function i(n){return n.startsWith("http")?n:`${window.location.origin}${n}`}function o(n){return n.map(t=>Object.assign(Object.assign({},t),{icon:i(t.icon)}))}function a(n){return Object.assign(Object.assign({},n),{url:i(n.url)})}export{o as a,a as n};

@@ -1,0 +1,1 @@
+function o(n,r){return Math.round(n/r)*r}function u(n,r){return Math.floor(n/r)*r}function a(n){return n*(Math.PI/180)}function e(n){return n*(180/Math.PI)}function f(n,r,t){return n*(1-t)+r*t}export{e as a,u as f,f as l,o as r,a as t};
