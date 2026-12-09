@@ -1,0 +1,13 @@
+{
+  "name": "Efeitos Animados entre Tokens",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "background_url": "/ficha-ordem-paranormal-owlbear/efeitos-animados/background.html",
+  "action": {
+    "title": "Efeitos animados",
+    "icon": "/ficha-ordem-paranormal-owlbear/efeitos-animados/icon.svg",
+    "popover": "/ficha-ordem-paranormal-owlbear/efeitos-animados/index.html",
+    "height": 620,
+    "width": 390
+  }
+}
