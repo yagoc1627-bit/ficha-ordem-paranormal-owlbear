@@ -1,0 +1,15 @@
+{
+  "name": "Cinema de Sala — mídia para Owlbear",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "description": "Apresente imagens e vídeos em uma janela para os participantes da sala.",
+  "icon": "/ficha-ordem-paranormal-owlbear/cinema-novo/icon.svg",
+  "background_url": "/ficha-ordem-paranormal-owlbear/cinema-novo/background.html",
+  "action": {
+    "title": "Cinema de Sala",
+    "icon": "/ficha-ordem-paranormal-owlbear/cinema-novo/icon.svg",
+    "popover": "/ficha-ordem-paranormal-owlbear/cinema-novo/",
+    "height": 680,
+    "width": 440
+  }
+}
