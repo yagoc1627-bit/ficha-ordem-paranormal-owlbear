@@ -1,0 +1,1 @@
+var E;(function(t){t[t.MOVE=0]="MOVE",t[t.LINE=1]="LINE",t[t.QUAD=2]="QUAD",t[t.CONIC=3]="CONIC",t[t.CUBIC=4]="CUBIC",t[t.CLOSE=5]="CLOSE"})(E||(E={}));function I(t){return t.type==="PATH"}export{E as C,I as i};
