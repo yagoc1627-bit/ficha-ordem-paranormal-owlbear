@@ -1,0 +1,10 @@
+const pieces=await Promise.all([fetch(new URL("./map-part-1.txt",document.baseURI)).then(r=>{if(!r.ok)throw Error("Falha no arquivo map 1");return r.text()}),fetch(new URL("./map-part-2.txt",document.baseURI)).then(r=>{if(!r.ok)throw Error("Falha no arquivo map 2");return r.text()}),fetch(new URL("./map-part-3.txt",document.baseURI)).then(r=>{if(!r.ok)throw Error("Falha no arquivo map 3");return r.text()}),fetch(new URL("./map-part-4.txt",document.baseURI)).then(r=>{if(!r.ok)throw Error("Falha no arquivo map 4");return r.text()})]);
+const source=pieces.join("");
+const moduleUrl=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+const module=await import(moduleUrl);
+setTimeout(()=>URL.revokeObjectURL(moduleUrl),0);
+export const createMap=module.createMap;
+export const worldToScreen=module.worldToScreen;
+export const screenToWorld=module.screenToWorld;
+export const raySegmentDistance=module.raySegmentDistance;
+export const visibilityPolygon=module.visibilityPolygon;
