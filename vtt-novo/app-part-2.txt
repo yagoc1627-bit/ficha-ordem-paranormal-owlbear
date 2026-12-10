@@ -1,0 +1,68 @@
+ fields);
+  clearTimeout(patchTimer);
+  patchTimer = setTimeout(() => {
+    if (!peers || !Object.keys(pendingPatch).length) return;
+    const patch = pendingPatch; pendingPatch = {};
+    sendPacket({type:'patch', fields:patch, versions:Object.fromEntries(Object.keys(patch).map(k => [k, versions[k]]))});
+  }, 160);
+}
+function save(keys = FIELDS) {
+  render();
+  if (applying) return;
+  const changed = [...new Set(Array.isArray(keys) ? keys : [keys])].filter(k => FIELDS.includes(k));
+  for (const key of changed) {
+    const v = versionNext(); versions[key] = v;
+    if (key === 'tokens') state.tokens.forEach(t => { t._v = v; });
+  }
+  state._syncVersions = versions;
+  persist();
+  if (changed.length) schedulePatch(Object.fromEntries(changed.map(k => [k, state[k]])));
+}
+function validRemote(msg) {
+  if (!msg || !['patch','snapshot'].includes(msg.type) || !msg.fields || typeof msg.fields !== 'object') return false;
+  return Object.keys(msg.fields).every(k => FIELDS.includes(k));
+}
+function applyRemote(msg) {
+  if (!validRemote(msg)) return;
+  const accepted = [];
+  applying = true;
+  try {
+    for (const [key, value] of Object.entries(msg.fields)) {
+      const v = msg.versions?.[key] || [0, ''];
+      if (key === 'tokens' || key === 'media') {
+        if (!Array.isArray(value)) continue;
+        const valid = value.every(item => key === 'tokens'
+          ? item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.data === 'string' && item.data.startsWith('data:image/') && Number.isFinite(item.x) && Number.isFinite(item.y) && item.x >= 0 && item.x <= 1 && item.y >= 0 && item.y <= 1
+          : item && ['audio','image','video'].includes(item.kind) && typeof item.name === 'string' && typeof item.data === 'string' && item.data.startsWith(`data:${item.kind === 'audio' ? 'audio/' : item.kind === 'video' ? 'video/' : 'image/'}`));
+        if (!valid) continue;
+        state[key] = mergeItems(state[key], value, key === 'tokens');
+        if (compareVersion(v, versions[key]) > 0) versions[key] = v;
+        accepted.push(key);
+      } else if (compareVersion(v, versions[key]) > 0 || (msg.type === 'snapshot' && compareVersion(v, [0, '']) === 0 && compareVersion(versions[key], [0, '']) === 0)) {
+        if (key === 'map' && value !== null && (!value || typeof value.name !== 'string' || typeof value.data !== 'string' || !value.data.startsWith('data:image/'))) continue;
+        if (key === 'grid' && typeof value !== 'boolean') continue;
+        if (key === 'gridSize' && (!Number.isFinite(value) || value < 24 || value > 100)) continue;
+        if (key === 'notes' && typeof value !== 'string') continue;
+        if (key === 'yt' && typeof value !== 'string') continue;
+        state[key] = value; versions[key] = v; accepted.push(key);
+      }
+      if (Array.isArray(v)) clock = Math.max(clock, Number(v[0]) || 0);
+    }
+    state._syncVersions = versions;
+  } finally { applying = false; }
+  if (accepted.length) { render(); persist(); $('#status').textContent = `Sala conectada · sincronizado`; }
+}
+function render() {
+  mapLayer.style.backgroundImage = state.map ? `url("${state.map.data}")` : '';
+  $('#mapLabel').textContent = state.map ? state.map.name : 'Mapa vazio · carregue uma imagem';
+  $('#emptyHint').style.display = state.map ? 'none' : 'grid';
+  $('#gridLayer').style.display = state.grid ? 'block' : 'none';
+  $('#gridLayer').style.backgroundSize = `${state.gridSize}px ${state.gridSize}px`;
+  $('#gridSize').value = state.gridSize;
+  $('#gridToggle').textContent = `▦ Grade: ${state.grid ? 'ligada' : 'desligada'}`;
+  if (document.activeElement !== $('#notes')) $('#notes').value = state.notes;
+  tokenLayer.replaceChildren();
+  for (const t of state.tokens) {
+    const wrap = document.createElement('div'); wrap.className = 'token-wrap';
+    wrap.style.left = `${t.x*100}%`; wrap.style.top = `${t.y*100}%`; wrap.dataset.id = t.id;
+    const img = document.createElement('img'); img.className = 'token'; img.src = t.data; img.
