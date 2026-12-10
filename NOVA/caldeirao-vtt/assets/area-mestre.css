@@ -1,0 +1,94 @@
+/* Biblioteca local do mestre: layout amplo, móvel e confortável para toque no Obsidian. */
+.ovtt-am {
+  --am-bg: var(--background-primary, #17191d);
+  --am-panel: var(--background-secondary, #202329);
+  --am-line: var(--background-modifier-border, #3b414b);
+  --am-text: var(--text-normal, #f0f1f3);
+  --am-muted: var(--text-muted, #b7bdc7);
+  --am-accent: var(--interactive-accent, #8b72dc);
+  color: var(--am-text); padding: 14px; box-sizing: border-box; width: 100%; min-height: 100%;
+}
+.ovtt-am *, .ovtt-am *::before, .ovtt-am *::after { box-sizing: border-box; }
+.ovtt-am-header h2 { margin: 0; font-size: 1.4rem; }
+.ovtt-am-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ovtt-am-header > p { margin: 10px 0 14px; }
+.ovtt-am-warning { border-left: 4px solid #d49a35; padding: 9px 11px; background: color-mix(in srgb, #d49a35 12%, var(--am-panel)); border-radius: 4px; line-height: 1.4; }
+.ovtt-am-tabs, .ovtt-am-toolbar, .ovtt-am-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ovtt-am-tabs { margin: 12px 0; border-bottom: 1px solid var(--am-line); }
+.ovtt-am-tab, .ovtt-am-button { min-height: 42px; padding: 9px 13px; border: 1px solid var(--am-line); border-radius: 8px; background: var(--am-panel); color: var(--am-text); font: inherit; cursor: pointer; touch-action: manipulation; }
+.ovtt-am-tab[aria-pressed="true"] { border-color: var(--am-accent); box-shadow: inset 0 -2px var(--am-accent); }
+.ovtt-am-toolbar { margin: 10px 0; }
+.ovtt-am-search { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--am-line); border-radius: 8px; background: var(--am-bg); color: var(--am-text); font: inherit; }
+.ovtt-am-count, .ovtt-am-source, .ovtt-am-note, .ovtt-am-monster small { color: var(--am-muted); font-size: .88rem; }
+.ovtt-am-layout { display: grid; grid-template-columns: minmax(240px, 0.62fr) minmax(0, 1.8fr); gap: 14px; align-items: start; width: 100%; }
+.ovtt-am-list, .ovtt-am-detail, .ovtt-am-vault-tree { min-width: 0; border: 1px solid var(--am-line); border-radius: 10px; background: var(--am-panel); }
+.ovtt-am-list { max-height: min(75vh, 1000px); overflow: auto; padding: 6px; overscroll-behavior: contain; }
+.ovtt-am-monster { display: block; width: 100%; min-height: 48px; margin: 2px 0; padding: 8px 10px; text-align: left; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--am-text); font: inherit; cursor: pointer; }
+.ovtt-am-monster small { display: block; margin-top: 3px; }
+.ovtt-am-monster.is-selected { border-color: var(--am-accent); background: color-mix(in srgb, var(--am-accent) 15%, var(--am-panel)); }
+.ovtt-am-detail { padding: clamp(12px, 1.4vw, 22px); min-height: 50vh; }
+.ovtt-am-detail h3 { margin: 0 0 4px; overflow-wrap: anywhere; font-size: 1.35rem; }
+.ovtt-am-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.ovtt-am-field { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.ovtt-am-field-label { font-size: .83rem; color: var(--am-muted); overflow-wrap: anywhere; }
+.ovtt-am-edit { width: 100%; min-width: 0; min-height: 42px; padding: 9px; border: 1px solid var(--am-line); border-radius: 6px; background: var(--am-bg); color: var(--am-text); font: inherit; }
+.ovtt-am-edit:focus, .ovtt-am-search:focus, .ovtt-am-button:focus-visible, .ovtt-am-tab:focus-visible, .ovtt-am-monster:focus-visible, .ovtt-am-file:focus-visible { outline: 2px solid var(--am-accent); outline-offset: 2px; }
+.ovtt-am-field textarea { resize: vertical; line-height: 1.45; }
+.ovtt-am-json { font-family: var(--font-monospace, monospace); font-size: .86em; min-height: 125px; }
+.ovtt-am-check { width: 24px; min-height: 24px; accent-color: var(--am-accent); }
+.ovtt-am-actions { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--am-line); }
+.ovtt-am-primary { background: var(--am-accent); color: var(--text-on-accent, white); border-color: transparent; font-weight: 600; }
+.ovtt-am-danger { border-color: #a84747; }
+.ovtt-am-button:disabled { opacity: .55; cursor: not-allowed; }
+.ovtt-am-empty, .ovtt-am-note { padding: 12px; }
+.ovtt-am-status { margin-top: 8px; padding: 10px; border-radius: 6px; background: var(--am-panel); }
+.ovtt-am-status.is-error, .ovtt-am-edit.is-invalid { border: 1px solid #d85151; color: #ffb4b4; }
+.ovtt-am-vault-tree { padding: 8px 12px; }
+.ovtt-am-folder { padding: 7px 0; border-bottom: 1px solid var(--am-line); }
+.ovtt-am-folder:last-child { border-bottom: 0; }
+.ovtt-am-folder > summary, .ovtt-am-subfolder > summary { min-height: 42px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
+.ovtt-am-subfolder { padding-left: 12px; }
+.ovtt-am-file-list { list-style: none; margin: 0; padding: 0 0 4px 14px; }
+.ovtt-am-file { width: 100%; min-height: 42px; padding: 7px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--am-text); text-align: left; overflow-wrap: anywhere; font: inherit; cursor: pointer; }
+.ovtt-am-file:hover, .ovtt-am-file.is-selected { background: var(--background-modifier-hover, #30343d); }
+.ovtt-am-file.is-selected { outline: 1px solid var(--am-accent); }
+.ovtt-am.is-fullscreen { position: fixed; inset: 0; z-index: 10000; width: 100vw; height: 100dvh; overflow: auto; padding: clamp(12px, 2vw, 28px); background: var(--am-bg); }
+.ovtt-am.is-fullscreen .ovtt-am-layout { grid-template-columns: minmax(280px, 0.48fr) minmax(0, 2fr); gap: 18px; }
+.ovtt-am.is-fullscreen .ovtt-am-list { max-height: calc(100dvh - 210px); }
+.ovtt-am.is-fullscreen .ovtt-am-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1500px) { .ovtt-am:not(.is-fullscreen) .ovtt-am-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+  .ovtt-am { padding: 9px; }
+  .ovtt-am-layout, .ovtt-am.is-fullscreen .ovtt-am-layout { grid-template-columns: minmax(0, 1fr); }
+  .ovtt-am-list { max-height: 31vh; }
+  .ovtt-am-fields, .ovtt-am.is-fullscreen .ovtt-am-fields { grid-template-columns: minmax(0, 1fr); }
+  .ovtt-am-actions > button { flex: 1 1 100%; min-height: 46px; }
+  .ovtt-am-tabs > button { flex: 1 1 auto; min-height: 46px; }
+}
+
+/* Compêndio e arte escolhida no cofre; nenhum recurso remoto é carregado. */
+.ovtt-am-compendium-host { min-width: 0; }
+.ovtt-am-compendium-host .ovtt-compendio { color: var(--am-text); }
+.ovtt-am-compendium-host .ovtt-compendio__columns { grid-template-columns: minmax(200px, .8fr) minmax(0, 1.2fr); }
+.ovtt-am-art-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 12px 0 16px; padding: 10px; border: 1px solid var(--am-line); border-radius: 8px; }
+.ovtt-am-art-picker > .ovtt-am-note { flex: 1 1 100%; margin: 0; }
+.ovtt-am-art-select { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--am-line); border-radius: 6px; background: var(--am-bg); color: var(--am-text); font: inherit; }
+.ovtt-am-art-preview { display: block; max-width: min(100%, 360px); max-height: 260px; object-fit: contain; border-radius: 8px; }
+.ovtt-am-art-thumb { display: block; width: 48px; height: 48px; margin: 6px 0; object-fit: cover; border-radius: 6px; }
+@media (max-width: 800px) {
+  .ovtt-am-compendium-host .ovtt-compendio__columns { grid-template-columns: minmax(0, 1fr); }
+  .ovtt-am-art-picker > .ovtt-am-button { flex: 1 1 100%; min-height: 46px; }
+}
+
+.ovtt-am-compendium-host .ovtt-compendio__header h2 { margin: 8px 0 4px; }
+.ovtt-am-compendium-host .ovtt-compendio__notice, .ovtt-am-compendium-host .ovtt-compendio__count, .ovtt-am-compendium-host .ovtt-compendio__attribution { color: var(--am-muted); }
+.ovtt-am-compendium-host .ovtt-compendio__controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ovtt-am-compendium-host .ovtt-compendio__search, .ovtt-am-compendium-host .ovtt-compendio__category { min-height: 44px; padding: 8px 10px; border: 1px solid var(--am-line); border-radius: 7px; color: var(--am-text); background: var(--am-bg); font: inherit; }
+.ovtt-am-compendium-host .ovtt-compendio__search { flex: 1 1 220px; min-width: 0; }
+.ovtt-am-compendium-host .ovtt-compendio__columns { display: grid; gap: 12px; }
+.ovtt-am-compendium-host .ovtt-compendio__results, .ovtt-am-compendium-host .ovtt-compendio__detail { min-width: 0; padding: 10px; border: 1px solid var(--am-line); border-radius: 8px; background: var(--am-panel); }
+.ovtt-am-compendium-host .ovtt-compendio__results { max-height: min(55vh, 700px); overflow: auto; }
+.ovtt-am-compendium-host .ovtt-compendio__entry { width: 100%; min-height: 44px; padding: 8px; border: 1px solid transparent; border-radius: 6px; text-align: left; color: var(--am-text); background: transparent; font: inherit; }
+.ovtt-am-compendium-host .ovtt-compendio__entry:hover, .ovtt-am-compendium-host .ovtt-compendio__entry:focus-visible { border-color: var(--am-accent); background: var(--background-modifier-hover, #30343d); }
+.ovtt-am-compendium-host .ovtt-compendio__entry-meta { display: block; color: var(--am-muted); font-size: .86em; }
+.ovtt-am-compendium-host .ovtt-compendio__body { white-space: pre-wrap; overflow-wrap: anywhere; }
