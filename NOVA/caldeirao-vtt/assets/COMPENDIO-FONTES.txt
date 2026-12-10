@@ -1,0 +1,23 @@
+# Compêndio offline — D&D 5e (2014), SRD 5.1
+
+## Escopo e proveniência
+- Este módulo é um índice offline para o SRD 5.1 (regras da edição 2014), não contém o livro completo nem conteúdo de expansões/campanhas. Os textos continuam em inglês, idioma das fontes; não há tradução inventada.
+- O módulo agrega: 100 fichas de monstros já disponíveis em `monstros-srd.js`, 319 magias, 12 classes, 18 armaduras, 37 armas, 237 itens mágicos e 45 seções/glossário de regras. As categorias de equipamento cobrem as tabelas/dados disponibilizados no pacote; não equivalem a um catálogo completo de toda edição publicada.
+- Os dados incorporados nas categorias (exceto os monstros, provenientes do módulo irmão existente) são uma extração offline de registros com `document = 32` no diretório `data/v1/wotc-srd/` do Open5e API. Conversão original de campos/texto preservada em inglês, reduzida aos campos usados e empacotada localmente; nenhum fetch ou chamada de rede ocorre em execução. Revisão fixada: `open5e/open5e-api` commit `50dbe59810ddfeed79b74ee8b434f57202f09ef5` (2026-12-04).
+- Fontes de fixtures: [magias](https://github.com/open5e/open5e-api/blob/50dbe59810ddfeed79b74ee8b434f57202f09ef5/data/v1/wotc-srd/Spell.json), [classes](https://github.com/open5e/open5e-api/blob/50dbe59810ddfeed79b74ee8b434f57202f09ef5/data/v1/wotc-srd/CharClass.json), [armaduras](https://github.com/open5e/open5e-api/blob/50dbe59810ddfeed79b74ee8b434f57202f09ef5/data/v1/wotc-srd/Armor.json), [armas](https://github.com/open5e/open5e-api/blob/50dbe59810ddfeed79b74ee8b434f57202f09ef5/data/v1/wotc-srd/Weapon.json), [itens mágicos](https://github.com/open5e/open5e-api/blob/50dbe59810ddfeed79b74ee8b434f57202f09ef5/data/v1/wotc-srd/MagicItem.json), [seções de regras](https://github.com/open5e/open5e-api/blob/50dbe59810ddfeed79b74ee8b434f57202f09ef5/data/v1/wotc-srd/Section.json). Open5e é a fonte da conversão estruturada; o conteúdo identificável como WotC SRD é usado aqui sob a licença oficial abaixo, e não se estende a conteúdo de outros documentos Open5e.
+- Fonte primária/licença: [página oficial do SRD na D&D Beyond/Wizards](https://www.dndbeyond.com/srd), seção “System Reference Document v5.1”; ela confirma que o conteúdo completo do SRD 5.1 está disponível também sob CC BY 4.0. A licença não transforma o SRD em livro completo e não inclui material que ficou fora do documento.
+- Licença: [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Ao redistribuir, manter atribuição e link da licença, indicar alterações e não sugerir endosso. O recorte foi reorganizado/filtrado para busca e empacotado offline; descrições em inglês não foram traduzidas. Verifique os termos integrais da licença para outras redistribuições.
+
+## Atribuição exigida pelo SRD 5.1
+> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document.
+>
+> The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+## Arte de monstros
+- Nenhuma ilustração, retrato, token ou URL de arte foi copiada para este módulo.
+- Wikimedia Commons é uma fonte possível para imagens reutilizáveis: a API oficial de busca de arquivos pode retornar `imageinfo.extmetadata` (incluindo autor, licença e URL da licença): https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url%7Cextmetadata&format=json. A política de inclusão do Commons aceita licenças livres e domínio público, mas cada página de arquivo precisa ser verificada individualmente: confirme artista/crédito, a licença exata e suas condições, URL/original, alterações permitidas e eventuais direitos de terceiros (p.ex. marca/modelo). Para CC BY/CC BY-SA, registrar crédito e indicar alterações; CC BY-SA também pode exigir compartilhar adaptações sob a mesma licença.
+- O Commons é uma fonte com metadados de licença por arquivo, não um pacote verificado de 100 ilustrações que correspondam exatamente a estas 100 criaturas. Não há aqui alegação de cobertura/licença em lote. Não incorporar imagens encontradas em buscas, bancos ou ferramentas sem comprovação individual de permissão.
+
+## Limites
+- O objetivo é busca/listagem e leitura local simples, sem replicar a interface ou conteúdo proprietário do Roll20.
+- A biblioteca é parcial e em inglês. Para conferência crítica/errata, consulte o SRD primário. Nenhuma arte oficial ou de terceiros está incluída.
