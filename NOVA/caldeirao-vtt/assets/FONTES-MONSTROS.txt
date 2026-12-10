@@ -1,0 +1,23 @@
+# Biblioteca de monstros D&D 5e 2014 SRD 5.1
+
+## Fonte e escopo
+- 100 fichas distintas, selecionadas da resposta completa (322 criaturas) do Open5e API v1: https://api.open5e.com/v1/monsters/?document__slug=wotc-srd&limit=500
+- Filtro de origem: `document__slug = wotc-srd` (registro Open5e: “5e Core Rules”); apenas o SRD 5.1/2014, sem SRD 5.2/2024 e sem material de terceiros.
+- Dados de ficha, habilidades, ações, reações, ações lendárias e descrições foram preservados do conteúdo original. A língua é inglês, como na fonte. Campos ausentes ou vazios continuam ausentes/vazios; não foram completados por inferência. Imagens foram excluídas.
+- Seleção diversificada por tipo de criatura e distribuída ao longo dos ND dentro de cada tipo; não altera nem reescreve os valores da fonte.
+
+## Licença e atribuição
+O conteúdo subjacente foi publicado pela Wizards of the Coast LLC como parte do System Reference Document 5.1 (“SRD 5.1”), disponível sob Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ .
+
+Atribuição exigida pelo SRD 5.1:
+> This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document.
+
+A transcrição/normalização usada aqui foi obtida do Open5e API v1 (https://api.open5e.com/; endpoint e filtro acima). O Open5e identifica esses registros como `wotc-srd`; a ficha mantém nomes de campos e texto em inglês da fonte. Consulte a licença do conteúdo Open5e em https://open5e.com/legal . Esta biblioteca não incorpora artes.
+
+CC BY 4.0 permite compartilhar e adaptar, inclusive comercialmente, desde que haja atribuição, link para licença e indicação de alterações; não sugira endosso e não imponha restrições adicionais ao material licenciado. Esta distribuição reorganiza/seleciona 100 registros e omite campos de imagem/internal conversion; não traduz nem adapta as fichas. Preserve esta atribuição ao redistribuir.
+
+## Limites
+- Não é tradução para português: campos e texto estão em inglês; chaves e estrutura correspondem à resposta Open5e v1.
+- Campos não aplicáveis aparecem conforme a fonte (frequentemente null, vazio ou arrays vazios). Isso é intencional, não uma ficha inventada.
+- A fonte é uma transcrição comunitária: para erratas ou uso crítico, compare com o SRD 5.1 oficial.
+- A biblioteca é dado CommonJS: `const { META, MONSTROS_SRD_2014, obterMonstroSrd2014 } = require('./monstros-srd.js')`. O helper busca por slug ou nome sem diferenciar maiúsculas/minúsculas.
