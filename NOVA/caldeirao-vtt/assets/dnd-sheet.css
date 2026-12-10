@@ -1,0 +1,85 @@
+/* Include this file from the plugin; all selectors are scoped to .dnd-sheet. */
+.dnd-sheet {
+  min-width: 0;
+  --dnd-accent: var(--interactive-accent, #8b1e2d);
+  --dnd-border: var(--background-modifier-border, #7776);
+  --dnd-surface: var(--background-secondary, #222);
+  color: var(--text-normal, inherit);
+  font-size: var(--font-ui-small, 0.9rem);
+  max-width: 100%;
+}
+.dnd-sheet * { box-sizing: border-box; }
+.dnd-header { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin-bottom:.65rem; }
+.dnd-header h2 { margin:0; font-size:1.3em; }
+.dnd-save-status { font-size:.85em; color:var(--text-muted); }
+.dnd-save-status.dnd-error { color:var(--text-error, #d33); }
+.dnd-tabs { display:flex; gap:.35rem; overflow-x:auto; padding:.25rem 0 .6rem; border-bottom:1px solid var(--dnd-border); }
+.dnd-tab { flex:0 0 auto; min-height:42px; padding:.55rem .9rem; border:1px solid var(--dnd-border); border-radius:8px; background:var(--dnd-surface); color:inherit; cursor:pointer; touch-action:manipulation; }
+.dnd-tab.is-active { border-color:var(--dnd-accent); background:color-mix(in srgb, var(--dnd-accent) 16%, var(--dnd-surface)); font-weight:700; }
+.dnd-tab:focus-visible,.dnd-add:focus-visible,.dnd-remove:focus-visible,.dnd-input:focus-visible,.dnd-roll-button:focus-visible { outline:2px solid var(--dnd-accent); outline-offset:2px; }
+.dnd-skill-name { min-width:0; overflow-wrap:anywhere; }
+.dnd-panel { padding:.5rem 0; }
+.dnd-section { margin:0 0 1rem; padding:.75rem; border:1px solid var(--dnd-border); border-radius:10px; }
+.dnd-section h3 { margin:0 0 .7rem; font-size:1.05em; }
+.dnd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 150px),1fr)); gap:.65rem; align-items:end; }
+.dnd-field { display:flex; min-width:0; flex-direction:column; gap:.25rem; }
+.dnd-field-label { color:var(--text-muted); font-size:.82em; }
+.dnd-input { width:100%; min-height:40px; padding:.5rem .6rem; border:1px solid var(--dnd-border); border-radius:6px; background:var(--background-primary, #111); color:var(--text-normal, inherit); font:inherit; }
+.dnd-input:invalid { border-color:var(--text-error, #d33); }
+textarea.dnd-input { resize:vertical; min-height:5rem; }
+.dnd-wide { grid-column:1/-1; }
+.dnd-ability { display:grid; grid-template-columns:1fr 1fr auto auto; align-items:end; gap:.4rem; padding:.55rem; border-radius:8px; background:var(--dnd-surface); }
+.dnd-ability strong { grid-column:1/-1; }
+.dnd-mod,.dnd-result { min-width:2.7rem; padding:.45rem .3rem; border-radius:6px; background:var(--background-primary, #111); text-align:center; }
+.dnd-skill-row { display:grid; grid-template-columns:minmax(105px,1fr) auto auto minmax(68px,.4fr) auto auto; align-items:center; gap:.45rem; padding:.5rem 0; border-bottom:1px solid var(--dnd-border); }
+.dnd-skill-row:last-child { border-bottom:0; }
+.dnd-skill-row .dnd-field { max-width:92px; }
+.dnd-roll-button { display:inline-flex; align-items:center; justify-content:center; min-width:76px; min-height:44px; padding:.4rem .6rem; border:1px solid var(--dnd-accent); border-radius:7px; background:var(--dnd-surface); color:inherit; font:inherit; font-weight:700; cursor:pointer; touch-action:manipulation; }
+.dnd-roll-feedback { grid-column:1/-1; display:grid; gap:.2rem; min-width:0; margin-top:.3rem; padding:.55rem .65rem; border:1px solid var(--dnd-border); border-left:3px solid var(--dnd-accent); border-radius:6px; background:var(--background-primary, #111); overflow-wrap:anywhere; }
+.dnd-roll-feedback[hidden] { display:none; }
+.dnd-roll-result { font-size:.95em; }
+.dnd-roll-share-status { color:var(--text-muted); font-size:.8em; }
+.dnd-roll-feedback.dnd-error { border-color:var(--text-error, #d33); }
+.dnd-roll-feedback.dnd-error .dnd-roll-result,.dnd-roll-feedback.dnd-error .dnd-roll-share-status { color:var(--text-error, #d33); }
+.dnd-check { display:inline-flex; align-items:center; gap:.3rem; min-height:42px; white-space:nowrap; touch-action:manipulation; }
+.dnd-check input { width:20px; height:20px; accent-color:var(--dnd-accent); }
+.dnd-entry { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:.55rem; align-items:end; padding:.6rem 0; border-bottom:1px solid var(--dnd-border); }
+.dnd-entry:last-child { border-bottom:0; }
+.dnd-remove,.dnd-add { min-height:42px; padding:.5rem .75rem; border:1px solid var(--dnd-border); border-radius:7px; background:var(--dnd-surface); color:inherit; cursor:pointer; touch-action:manipulation; }
+.dnd-remove { justify-self:start; }
+.dnd-add { margin-top:.65rem; border-color:var(--dnd-accent); }
+.dnd-slots { grid-column:1/-1; margin-top:.5rem; }
+.dnd-slots h4 { margin:.25rem 0 .5rem; }
+.dnd-slot-row { display:grid; grid-template-columns:minmax(80px,1fr) repeat(2,minmax(75px,.6fr)); gap:.5rem; align-items:end; padding:.3rem 0; }
+.dnd-slot-row > span { padding:.6rem 0; }
+@media (max-width:600px) {
+  .dnd-section { padding:.6rem; }
+  .dnd-ability { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto; gap:.3rem; }
+  .dnd-skill-row { grid-template-columns:minmax(0,1fr) auto auto; gap:.25rem; font-size:.88em; }
+  .dnd-skill-row .dnd-skill-name { grid-column:1/-1; }
+  .dnd-skill-row .dnd-check { min-width:0; white-space:normal; }
+  .dnd-skill-row .dnd-field { grid-column:1; max-width:78px; }
+  .dnd-skill-row .dnd-result { grid-column:2; }
+  .dnd-skill-row .dnd-roll-button { grid-column:3; }
+  .dnd-skill-row .dnd-field-label { display:none; }
+  .dnd-skill-row .dnd-input { min-height:38px; padding:.35rem; }
+  .dnd-entry { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dnd-entry .dnd-field:last-of-type:nth-child(odd) { grid-column:1/-1; }
+}
+
+/* Offline CSS 3D D20: real icosahedron faces in DOM; visual tumble only, no physics. */
+.dnd-die-view { grid-column:1/-1; display:flex; align-items:center; justify-content:center; min-height:142px; padding:.25rem; }
+.dnd-die-stage { position:relative; width:132px; height:132px; perspective:520px; perspective-origin:50% 50%; }
+.dnd-die-mesh { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; transform-origin:0 0; }
+.dnd-die-face { position:absolute; left:0; top:0; display:block; overflow:hidden; clip-path:polygon(0 0,100% 0,50% 100%); backface-visibility:hidden; background:linear-gradient(145deg,#bd6376,#401323); background:linear-gradient(145deg, color-mix(in srgb, var(--dnd-accent) 78%, #fff), color-mix(in srgb, var(--dnd-accent) 55%, #101018)); filter:drop-shadow(0 0 1px #fff9); }
+.dnd-die-face:nth-child(3n) { background:linear-gradient(145deg,#9e4a5c,#29101a); background:linear-gradient(145deg, color-mix(in srgb, var(--dnd-accent) 62%, #fff), color-mix(in srgb, var(--dnd-accent) 42%, #080810)); }
+.dnd-die-number { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); color:#fff; font:700 15px/1 sans-serif; text-shadow:0 1px 3px #000,0 0 5px #000; user-select:none; }
+.dnd-die-view:not(.is-fallback) .dnd-die-fallback { display:none; }
+.dnd-die-view.is-fallback { min-height:0; justify-content:flex-start; color:var(--text-muted); font-size:.82em; }
+.dnd-die-mesh.is-rolling { animation:dnd-die-tumble 1050ms cubic-bezier(.18,.72,.2,1) both; }
+@keyframes dnd-die-tumble {
+  0% { transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  62% { transform:rotateX(735deg) rotateY(515deg) rotateZ(260deg); }
+  100% { transform:var(--dnd-die-target); }
+}
+@media (prefers-reduced-motion:reduce) { .dnd-die-mesh.is-rolling { animation-duration:1ms; } }
