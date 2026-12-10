@@ -1,0 +1,100 @@
+;
+  let mode = 'pan';
+  let wallStart = null;
+  let selectedToken = null;
+  let selectedElement = null;
+  let activePointers = new Map();
+  let gesture = null;
+  const imageCache = new Map();
+  let disposed = false;
+  let animationFrame = null;
+  const lightCanvas = document.createElement('canvas');
+  const toolButtons = new Map();
+  const makeButton = (label, title, action) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = label; button.title = title; button.setAttribute('aria-label', title);
+    button.addEventListener('click', action); toolbar.appendChild(button); return button;
+  };
+  const setModeInternal = nextMode => {
+    mode = nextMode; wallStart = null; selectedToken = null;
+    if (nextMode !== 'select') selectedElement = null;
+    updateToolbar(); draw();
+  };
+  for (const [tool, label, title] of [
+    ['pan', 'Mover mapa', 'Mover o mapa'], ['select', 'Selecionar', 'Selecionar e mover luzes, paredes e portas'],
+    ['light', 'Luz', 'Posicionar uma luz'], ['wall', 'Parede', 'Desenhar parede'],
+    ['door', 'Porta', 'Desenhar porta'], ['window', 'Janela', 'Desenhar janela'],
+  ]) toolButtons.set(tool, makeButton(label, title, () => setModeInternal(tool)));
+  const radiusLabel = document.createElement('label');
+  radiusLabel.className = 'vtt-map-control'; radiusLabel.append('Raio ');
+  const radiusInput = document.createElement('input');
+  radiusInput.type = 'number'; radiusInput.min = '20'; radiusInput.max = '2000'; radiusInput.step = '10'; radiusInput.value = '240';
+  radiusInput.setAttribute('aria-label', 'Raio da luz'); radiusLabel.appendChild(radiusInput); toolbar.appendChild(radiusLabel);
+  const intensityLabel = document.createElement('label');
+  intensityLabel.className = 'vtt-map-control'; intensityLabel.append('Intensidade ');
+  const intensityInput = document.createElement('input');
+  intensityInput.type = 'range'; intensityInput.min = '0.1'; intensityInput.max = '1'; intensityInput.step = '0.1'; intensityInput.value = '1';
+  intensityInput.setAttribute('aria-label', 'Intensidade da luz'); intensityLabel.appendChild(intensityInput); toolbar.appendChild(intensityLabel);
+  const removeButton = makeButton('Excluir', 'Remover o elemento selecionado', () => deleteSelected());
+  const doorButton = makeButton('Abrir/fechar', 'Alternar estado da porta selecionada', () => toggleSelectedDoor());
+  const status = document.createElement('span');
+  status.className = 'vtt-map-status'; status.setAttribute('aria-live', 'polite'); toolbar.appendChild(status);
+  container.appendChild(toolbar);
+
+  function selectedRecord() {
+    if (!selectedElement) return null;
+    const list = selectedElement.kind === 'light' ? scene.lights : scene.segments;
+    return list.find(item => item.id === selectedElement.id) || null;
+  }
+  function updateToolbar() {
+    for (const [tool, button] of toolButtons) button.setAttribute('aria-pressed', String(mode === tool));
+    const item = selectedRecord();
+    removeButton.disabled = !item;
+    doorButton.disabled = !item || item.type !== 'door';
+    if (item?.type === 'door') doorButton.textContent = item.open ? 'Fechar porta' : 'Abrir porta';
+    else doorButton.textContent = 'Abrir/fechar';
+    if (selectedElement?.kind === 'light' && item) {
+      radiusInput.value = String(Math.round(finite(item.radius, 240)));
+      intensityInput.value = String(clamp(finite(item.intensity, 1), 0.1, 1));
+    }
+    status.textContent = mode === 'light' ? 'Toque no mapa para posicionar a luz.'
+      : ['wall', 'door', 'window'].includes(mode) ? 'Toque em dois pontos para desenhar.'
+        : item ? `${selectedElement.kind === 'light' ? 'Luz' : item.type} selecionado.` : '';
+  }
+  function deleteSelected() {
+    const item = selectedRecord(); if (!item) return;
+    const next = copy(scene);
+    if (selectedElement.kind === 'light') next.lights = next.lights.filter(light => light.id !== item.id);
+    else next.segments = next.segments.filter(segment => segment.id !== item.id);
+    selectedElement = null; updateToolbar(); emit(next);
+  }
+  function toggleSelectedDoor() {
+    const item = selectedRecord(); if (!item || item.type !== 'door') return;
+    const next = copy(scene); const door = next.segments.find(segment => segment.id === item.id);
+    door.open = !door.open; updateToolbar(); emit(next);
+  }
+  const updateSelectedLight = () => {
+    if (selectedElement?.kind !== 'light') return;
+    const next = copy(scene), light = next.lights.find(item => item.id === selectedElement.id);
+    if (!light) return;
+    light.radius = clamp(finite(radiusInput.value, 240), 20, 2000);
+    light.intensity = clamp(finite(intensityInput.value, 1), 0.1, 1);
+    emit(next);
+  };
+  radiusInput.addEventListener('change', updateSelectedLight);
+  intensityInput.addEventListener('input', updateSelectedLight);
+
+  const emit = next => {
+    scene = safeScene(next);
+    try { onSceneChange?.(copy(scene)); }
+    catch (error) { notify?.(`Could not update map: ${error?.message || error}`); }
+    updateToolbar(); draw();
+  };
+  const refresh = () => {
+    try { const external = getScene(); if (external && typeof external === 'object') scene = safeScene(external); }
+    catch (error) { notify?.(`Could not read map scene: ${error?.message || error}`); }
+    updateToolbar();
+    return scene;
+  };
+  const worldAt = (event) => {
+    const r = canvas.getBound
