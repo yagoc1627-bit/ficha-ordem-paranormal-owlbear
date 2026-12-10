@@ -8,21 +8,22 @@
   var require_obsidian_shim = __commonJS({
     "src/obsidian-shim.js"(exports, module) {
       var app = window.CalderaApp;
+      var workspace = app.workspace;
+      workspace._viewFactories || (workspace._viewFactories = /* @__PURE__ */ Object.create(null));
       var Plugin = class {
         constructor() {
           this.app = app;
           this._views = {};
         }
         async loadData() {
-          return (await app.store.get("kv", "plugin-data"))?.value || {};
+          return await app.store.get("kv", "plugin-data") || {};
         }
-        async saveData(v) {
-          await app.store.put("kv", { key: "plugin-data", value: v });
+        async saveData(value) {
+          await app.store.put("kv", { key: "plugin-data", value });
         }
         registerView(type, factory) {
           this._views[type] = factory;
-          app.workspace.factory = factory;
-          app.workspace.type = type;
+          workspace._viewFactories[type] = factory;
         }
         addRibbonIcon() {
         }
@@ -35,6 +36,39 @@
           this.app = app;
           this.containerEl = leaf.container;
         }
+      };
+      workspace.getLeaf = function() {
+        const host = document.querySelector("#vtt-host");
+        const leaf = {
+          type: null,
+          view: null,
+          container: host,
+          active: false,
+          async setViewState(state) {
+            if (!state || typeof state.type !== "string") throw new TypeError("Tipo de view inv\xE1lido");
+            const factory = workspace._viewFactories[state.type];
+            if (typeof factory !== "function") throw new Error(`View n\xE3o registrada: ${state.type}`);
+            if (this.view) await this.view.onClose?.();
+            this.type = state.type;
+            this.view = factory(this);
+            if (!workspace.leaves.includes(this)) workspace.leaves.push(this);
+            await this.view.onOpen?.();
+            if (state.active) workspace.revealLeaf(this);
+          },
+          detach() {
+            if (this.view) this.view.onClose?.();
+            this.view = null;
+            this.type = null;
+            this.active = false;
+            this.container?.replaceChildren();
+            workspace.leaves = workspace.leaves.filter((item) => item !== this);
+          }
+        };
+        return leaf;
+      };
+      workspace.revealLeaf = function(leaf) {
+        for (const candidate of workspace.leaves) candidate.active = candidate === leaf;
+        if (leaf?.container) leaf.container.hidden = false;
       };
       var Modal = class {
         constructor(appRef) {
@@ -64,53 +98,53 @@
         return this.createEl("div", opts);
       };
       elProto.createEl = function(tag, opts = {}) {
-        const e = document.createElement(tag);
-        if (opts.cls) e.className = opts.cls;
-        if (opts.text !== void 0) e.textContent = opts.text;
-        if (opts.attr) for (const [k, v] of Object.entries(opts.attr)) {
-          if (k === "class") e.className = v;
-          else if (k === "value") e.value = v;
-          else e.setAttribute(k, String(v));
+        const element = document.createElement(tag);
+        if (opts.cls) element.className = opts.cls;
+        if (opts.text !== void 0) element.textContent = opts.text;
+        if (opts.attr) for (const [key, value] of Object.entries(opts.attr)) {
+          if (key === "class") element.className = value;
+          else if (key === "value") element.value = value;
+          else element.setAttribute(key, String(value));
         }
-        this.append(e);
-        return e;
+        this.append(element);
+        return element;
       };
       elProto.empty = function() {
         this.replaceChildren();
         return this;
       };
-      elProto.addClass = function(c) {
-        this.classList.add(...String(c).split(/\s+/));
+      elProto.addClass = function(value) {
+        this.classList.add(...String(value).split(/\s+/));
         return this;
       };
-      elProto.removeClass = function(c) {
-        this.classList.remove(...String(c).split(/\s+/));
+      elProto.removeClass = function(value) {
+        this.classList.remove(...String(value).split(/\s+/));
         return this;
       };
-      elProto.toggleClass = function(c, v) {
-        this.classList.toggle(c, v);
+      elProto.toggleClass = function(value, force) {
+        this.classList.toggle(value, force);
         return this;
       };
-      elProto.setText = function(t) {
-        this.textContent = t;
+      elProto.setText = function(text) {
+        this.textContent = text;
         return this;
       };
-      elProto.appendText = function(t) {
-        this.append(document.createTextNode(t));
+      elProto.appendText = function(text) {
+        this.append(document.createTextNode(text));
         return this;
       };
-      elProto.setAttr = function(k, v) {
-        this.setAttribute(k, v);
+      elProto.setAttr = function(key, value) {
+        this.setAttribute(key, value);
         return this;
       };
       elProto.onClick = function(fn) {
         this.addEventListener("click", fn);
         return this;
       };
-      function setIcon(el, icon) {
-        el.dataset.icon = icon;
+      function setIcon(element, icon) {
+        element.dataset.icon = icon;
       }
-      module.exports = { Plugin, ItemView, Modal, Notice, setIcon, Platform: { isMobile: false }, normalizePath: (p) => String(p || "").replace(/^\/+|\/+$/g, "") };
+      module.exports = { Plugin, ItemView, Modal, Notice, setIcon, Platform: { isMobile: false }, normalizePath: (path) => String(path || "").replace(/^\/+|\/+$/g, "") };
     }
   });
 
