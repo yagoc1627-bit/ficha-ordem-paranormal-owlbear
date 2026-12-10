@@ -1,0 +1,62 @@
+/* Scoped styles for sheet-v3.js; safe to include alongside the host VTT. */
+.vtt-sheet {
+  --sheet-bg: #100e15;
+  --sheet-panel: #19151f;
+  --sheet-panel-raised: #211b2a;
+  --sheet-border: #392b49;
+  --sheet-purple: #a875e8;
+  --sheet-purple-bright: #c49aff;
+  --sheet-text: #f4eff8;
+  --sheet-muted: #a99daf;
+  --sheet-danger: #e36d81;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  min-height: 420px;
+  margin-inline: auto;
+  overflow: hidden;
+  color: var(--sheet-text);
+  background: radial-gradient(ellipse at 95% 0%, #30203e 0, transparent 36%), var(--sheet-bg);
+  border: 1px solid var(--sheet-border);
+  border-radius: 18px;
+  box-shadow: 0 16px 42px #0008;
+  font: 500 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.vtt-sheet *, .vtt-sheet *::before, .vtt-sheet *::after { box-sizing: border-box; }
+.vtt-sheet button, .vtt-sheet input, .vtt-sheet textarea { font: inherit; }
+.vtt-sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 12px; }
+.vtt-sheet-brand { color: var(--sheet-purple-bright); font-size: 12px; font-weight: 850; letter-spacing: .16em; }
+.vtt-sheet-brand span { margin-right: 6px; font-size: 17px; }
+.vtt-sheet-header-caption, .vtt-sheet-eyebrow { color: var(--sheet-muted); font-size: 10px; font-weight: 750; letter-spacing: .17em; }
+.vtt-sheet-tabs { position: sticky; z-index: 1; top: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px 12px 0; background: #100e15ed; border-bottom: 1px solid var(--sheet-border); }
+.vtt-sheet-tabs button { position: relative; min-height: 46px; padding: 10px 5px; color: var(--sheet-muted); background: transparent; border: 0; border-radius: 9px 9px 0 0; cursor: pointer; font-size: 13px; font-weight: 700; }
+.vtt-sheet-tabs button[aria-selected="true"] { color: var(--sheet-purple-bright); background: #211a2b; }
+.vtt-sheet-tabs button[aria-selected="true"]::after { position: absolute; right: 22%; bottom: -1px; left: 22%; height: 2px; background: var(--sheet-purple); content: ""; }
+.vtt-sheet-content { padding: 20px; }
+.vtt-sheet-panel[hidden] { display: none; }
+.vtt-sheet-profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 19px; padding: 16px; background: linear-gradient(120deg, #30213c, #1d1725 70%); border: 1px solid #51396a; border-radius: 14px; }
+.vtt-sheet-avatar { display: grid; flex: 0 0 54px; width: 54px; height: 54px; place-items: center; color: #e5d0ff; background: #50366c; border: 1px solid #9b6dc1; border-radius: 50%; font-size: 27px; }
+.vtt-sheet-identity { min-width: 0; flex: 1; }
+.vtt-sheet-identity .vtt-sheet-eyebrow, .vtt-sheet-identity h2, .vtt-sheet-identity p { margin: 0; }
+.vtt-sheet-identity h2 { overflow: hidden; margin: 2px 0 3px; font-size: clamp(19px, 4vw, 25px); text-overflow: ellipsis; white-space: nowrap; }
+.vtt-sheet-identity p:last-child { color: #c7b9d1; font-size: 12px; }
+.vtt-sheet-level-badge { flex: 0 0 auto; padding: 6px 9px; color: var(--sheet-purple-bright); background: #0f0c14a8; border: 1px solid #60477a; border-radius: 8px; font-size: 11px; font-weight: 800; }
+.vtt-sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.vtt-sheet-field { display: flex; min-width: 0; flex-direction: column; gap: 5px; color: var(--sheet-muted); font-size: 11px; font-weight: 700; }
+.vtt-sheet-field.is-wide { grid-column: 1 / -1; }
+.vtt-sheet-field input, .vtt-sheet-field textarea, .vtt-sheet-attribute input { width: 100%; min-width: 0; padding: 10px 11px; color: var(--sheet-text); background: #100d15; border: 1px solid #403348; border-radius: 8px; outline: none; }
+.vtt-sheet-field textarea { min-height: 72px; resize: vertical; }
+.vtt-sheet-field input:focus, .vtt-sheet-field textarea:focus, .vtt-sheet-attribute input:focus { border-color: var(--sheet-purple); box-shadow: 0 0 0 2px #a875e833; }
+.vtt-sheet-section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 23px 0 11px; }
+.vtt-sheet-section-title h2, .vtt-sheet-section-title h3, .vtt-sheet-resource h3 { margin: 0; font-size: 17px; }
+.vtt-sheet-section-title > span { color: var(--sheet-muted); font-size: 10px; }
+.vtt-sheet-section-title .vtt-sheet-eyebrow { margin: 0 0 2px; }
+.vtt-sheet-resources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.vtt-sheet-resource { padding: 13px; background: var(--sheet-panel); border: 1px solid var(--sheet-border); border-radius: 12px; }
+.vtt-sheet-resource h3 { margin-bottom: 10px; color: var(--sheet-purple-bright); font-size: 14px; }
+.vtt-sheet-resource-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vtt-sheet-attributes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.vtt-sheet-attribute { display: grid; gap: 6px; padding: 10px; color: var(--sheet-muted); background: var(--sheet-panel); border: 1px solid var(--sheet-border); border-radius: 10px; font-size: 11px; font-weight: 700; }
+.vtt-sheet-attribute input { padding: 8px; font-size: 17px; font-weight: 800; text-align: center; }
+.vtt-sheet-note { margin: -3px 0 14px; color: var(--sheet-muted); font-size: 12px; }
+.vtt-sheet-skill-list, .vtt-sheet-inventory-list, .vtt-sheet-chat-list { display: grid; max-height: 52vh; gap: 10px; overflow-y: auto; padding: 1px 4px 3px 1px; overscroll-behavior: contain; scrollbar-color: #684b7c #17131c; scrollbar-width: thin; }
