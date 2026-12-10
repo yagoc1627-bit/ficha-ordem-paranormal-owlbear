@@ -1,0 +1,81 @@
+/* Import this file from styles.css; class is toggled by tela-cheia.js. */
+.ovtt-root .ovtt-map-fullscreen-toggle {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--background-modifier-border, #3a3d43);
+  border-radius: 8px;
+  background: var(--background-secondary, #22252b);
+  color: var(--text-normal, #eee);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The canvas gets the whole view; this is CSS-only, not the browser Fullscreen API. */
+.ovtt-root.ovtt-map-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  background: var(--background-primary, #1d1f23) !important;
+}
+
+/* Keep the exit control in the former header; hide its title and hint only. */
+.ovtt-root.ovtt-map-fullscreen > .ovtt-header { display: contents !important; }
+.ovtt-root.ovtt-map-fullscreen > .ovtt-header > :not(.ovtt-map-fullscreen-toggle) { display: none !important; }
+.ovtt-root.ovtt-map-fullscreen > .ovtt-toolbar,
+.ovtt-root.ovtt-map-fullscreen > .ovtt-sync-details,
+.ovtt-root.ovtt-map-fullscreen > .ovtt-log,
+.ovtt-root.ovtt-map-fullscreen .ovtt-sidebar { display: none !important; }
+
+.ovtt-root.ovtt-map-fullscreen > .ovtt-layout {
+  display: grid !important;
+  flex: 1 1 auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  gap: 0 !important;
+}
+.ovtt-root.ovtt-map-fullscreen .ovtt-stage-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.ovtt-root.ovtt-map-fullscreen .ovtt-canvas { width: 100% !important; height: 100% !important; }
+.ovtt-root.ovtt-map-fullscreen .ovtt-map-fullscreen-toggle {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 8px) !important;
+  z-index: 10001 !important;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 !important;
+  box-shadow: 0 2px 12px #0008;
+}
+
+@media (max-width: 760px) {
+  .ovtt-root.ovtt-map-fullscreen { min-height: 0 !important; }
+  .ovtt-root.ovtt-map-fullscreen > .ovtt-layout { grid-template-rows: minmax(0, 1fr) !important; }
+  .ovtt-root.ovtt-map-fullscreen .ovtt-stage-wrap { min-height: 0 !important; }
+}
