@@ -1,0 +1,32 @@
+ navegadores pela rede P2P usando um servidor público de sinalização. Qualquer pessoa com o mesmo nome de sala pode entrar. Evite conteúdo sensível. Sincroniza mapa, tokens, notas e handouts em mensagens; não sincroniza o estado do player de áudio/vídeo nem a ficha incorporada. Arquivos grandes podem falhar ou consumir banda. Exige internet e CDN; não há servidor privado, autenticação ou garantia de disponibilidade.</p><input id="roomName" placeholder="Nome da sala (compartilhe por fora)"><button id="joinRoom">Entrar / conectar</button> <button id="cancelRoom">Cancelar</button><p id="roomLog">Ainda não conectado.</p></div>`;
+  document.body.append(modal); $('#cancelRoom').onclick = () => modal.remove();
+  $('#joinRoom').onclick = async () => {
+    const name = $('#roomName').value.trim(); if (!name) return toast('Digite um nome de sala.');
+    $('#joinRoom').disabled = true; $('#roomLog').textContent = 'Carregando Trystero…';
+    try {
+      const {joinRoom} = await import('https://cdn.jsdelivr.net/npm/trystero@0.21.8/firebase/+esm');
+      room = joinRoom({appId:'mesa-sombria-vtt-prototipo'}, name);
+      const [send, receive] = room.makeAction('mesa'); peers = {send};
+      receive((msg, peerId) => {
+        if (msg?.type === 'hello') {
+          const peerIsNewer = Number(msg.startedAt) > sessionStarted || (Number(msg.startedAt) === sessionStarted && String(msg.clientId) > clientId);
+          if (!peerIsNewer) sendPacket({type:'snapshot', fields:shareable(), versions}, peerId);
+        } else if (validRemote(msg)) applyRemote(msg);
+      });
+      room.onPeerJoin(id => {
+        sendPacket({type:'hello', clientId, startedAt:sessionStarted}, id);
+        $('#roomLog').textContent = 'Conexão P2P estabelecida; sincronizando estado…';
+      });
+      room.onPeerLeave(id => { $('#roomLog').textContent = `Participante saiu: ${id}`; });
+      $('#status').textContent = `Sala: ${name} · conectando`;
+      $('#roomLog').textContent = 'Conectando à rede P2P…';
+      // Trystero connects peers asynchronously; status changes only on peer events.
+    } catch (err) {
+      if (room) { try { room.leave(); } catch {} }
+      room = null; peers = null; $('#joinRoom').disabled = false;
+      $('#roomLog').textContent = `Falha ao conectar: ${err.message || err}`; $('#status').textContent = 'Falha na sala';
+    }
+  };
+}
+$('#roomBtn').onclick = roomDialog;
+await load(); render(); if (state.yt) $('#ytUrl').value = state.yt;
