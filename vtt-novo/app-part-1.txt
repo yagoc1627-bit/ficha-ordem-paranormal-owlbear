@@ -1,0 +1,78 @@
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), mapLayer = $('#mapLayer'), tokenLayer = $('#tokensLayer');
+const DB = 'mesa-sombria-v1', STORE = 'kv', STATE_KEY = 'state';
+const FIELDS = ['map', 'tokens', 'grid', 'gridSize', 'notes', 'media', 'yt'];
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let db, state = {map:null, tokens:[], grid:true, gridSize:50, notes:'', media:[], yt:''};
+let room = null, peers = null, applying = false, clock = 0;
+const clientId = uid(), sessionStarted = Date.now();
+let versions = Object.fromEntries(FIELDS.map(k => [k, [0, '']]));
+let pendingPatch = {}, patchTimer = null, writeQueue = Promise.resolve();
+
+const toast = text => {
+  const el = $('#toast'); el.textContent = text; el.style.display = 'block';
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => el.style.display = 'none', 2800);
+};
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB, 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error('IndexedDB bloqueado'));
+  });
+}
+function persist() {
+  if (!db) return Promise.resolve();
+  const snapshot = structuredClone(state);
+  writeQueue = writeQueue.then(() => new Promise((resolve, reject) => {
+    let tx;
+    try { tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(snapshot, STATE_KEY); }
+    catch (err) { reject(err); return; }
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Falha ao gravar IndexedDB'));
+    tx.onabort = () => reject(tx.error || new Error('Gravação cancelada'));
+  }));
+  writeQueue.catch(() => toast('Falha ao salvar localmente — exporte um backup.'));
+  return writeQueue;
+}
+async function load() {
+  try {
+    db = await openDB();
+    const value = await new Promise((resolve, reject) => {
+      const req = db.transaction(STORE).objectStore(STORE).get(STATE_KEY);
+      req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+    });
+    if (value && typeof value === 'object') {
+      state = {...state, ...value};
+      versions = {...versions, ...(value._syncVersions || {})};
+      for (const v of Object.values(versions)) if (Array.isArray(v)) clock = Math.max(clock, Number(v[0]) || 0);
+      state.tokens = Array.isArray(state.tokens) ? state.tokens : [];
+      state.media = Array.isArray(state.media) ? state.media : [];
+    }
+  } catch (err) { toast('IndexedDB indisponível — alterações só nesta sessão.'); }
+}
+function versionNext() { return [++clock, clientId]; }
+function compareVersion(a, b) {
+  const an = Array.isArray(a) ? Number(a[0]) || 0 : 0, bn = Array.isArray(b) ? Number(b[0]) || 0 : 0;
+  return an === bn ? String(Array.isArray(a) ? a[1] : '').localeCompare(String(Array.isArray(b) ? b[1] : '')) : an - bn;
+}
+function shareable() { return Object.fromEntries(FIELDS.map(k => [k, state[k]])); }
+function mediaKey(item) { return item.id || `${item.kind}|${item.name}|${item.data}`; }
+function mergeItems(local, incoming, tokenMode = false) {
+  const out = new Map((Array.isArray(local) ? local : []).map(item => [tokenMode ? item.id : mediaKey(item), item]));
+  for (const item of Array.isArray(incoming) ? incoming : []) {
+    const key = tokenMode ? item.id : mediaKey(item);
+    if (!key) continue;
+    const old = out.get(key);
+    if (!old || (tokenMode && compareVersion(item._v, old._v) > 0)) out.set(key, item);
+  }
+  return [...out.values()];
+}
+function sendPacket(packet, peerId) {
+  if (!peers) return;
+  try { Promise.resolve(peers.send(packet, peerId)).catch(() => toast('Falha ao sincronizar; confira a conexão da sala.')); }
+  catch { toast('Falha ao sincronizar; confira a conexão da sala.'); }
+}
+function schedulePatch(fields) {
+  Object.assign(pendingPatch,
