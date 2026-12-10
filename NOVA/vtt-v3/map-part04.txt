@@ -1,0 +1,98 @@
+rlay.height = canvas.height;
+    }
+    const lightCtx = overlay.getContext('2d');
+    lightCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lightCtx.globalCompositeOperation = 'source-over';
+    lightCtx.globalAlpha = 1;
+    lightCtx.clearRect(0, 0, width, height);
+    lightCtx.fillStyle = 'rgba(0,0,0,0.72)';
+    lightCtx.fillRect(0, 0, width, height);
+    lightCtx.globalCompositeOperation = 'destination-out';
+    for (const light of scene.lights) {
+      const radius = Math.max(0, finite(light.radius));
+      if (!radius || finite(light.intensity, 1) <= 0) continue;
+      const poly = visibilityPolygon(scene, light);
+      if (poly.length < 3) continue;
+      const center = worldToScreen({ x: finite(light.x), y: finite(light.y) }, camera);
+      const screenRadius = radius * camera.zoom;
+      lightCtx.save();
+      lightCtx.beginPath();
+      poly.forEach((pt, i) => {
+        const q = worldToScreen(pt, camera);
+        if (!i) lightCtx.moveTo(q.x, q.y); else lightCtx.lineTo(q.x, q.y);
+      });
+      lightCtx.closePath(); lightCtx.clip();
+      const grad = lightCtx.createRadialGradient(center.x, center.y, 0, center.x, center.y, screenRadius);
+      const strength = clamp(finite(light.intensity, 1), 0, 1);
+      grad.addColorStop(0, `rgba(0,0,0,${strength})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      lightCtx.fillStyle = grad;
+      lightCtx.fillRect(center.x - screenRadius, center.y - screenRadius, screenRadius * 2, screenRadius * 2);
+      lightCtx.restore();
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(overlay, 0, 0); ctx.restore();
+  }
+  function drawSegments() {
+    for (const segment of scene.segments) {
+      const a = worldToScreen({ x: finite(segment.x1), y: finite(segment.y1) }, camera);
+      const b = worldToScreen({ x: finite(segment.x2), y: finite(segment.y2) }, camera);
+      const selected = selectedElement?.kind === 'segment' && selectedElement.id === segment.id;
+      ctx.save(); ctx.lineWidth = Math.max(3, finite(segment.lineWidth, 5) * camera.zoom) + (selected ? 3 : 0); ctx.lineCap = 'round';
+      ctx.strokeStyle = selected ? '#fff' : segment.type === 'door' ? (segment.open ? '#6dd98c' : '#edbe69') : segment.type === 'window' ? '#67c7e8' : '#e8e8ed';
+      if (segment.type === 'window') ctx.setLineDash([8 * camera.zoom, 5 * camera.zoom]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (segment.type === 'door' && segment.open) {
+        ctx.setLineDash([]); ctx.globalAlpha = .65; ctx.beginPath(); ctx.arc(a.x, a.y, Math.hypot(b.x - a.x, b.y - a.y), 0, -Math.PI / 2, true); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  function drawLightMarkers() {
+    for (const light of scene.lights) {
+      const p = worldToScreen({ x: finite(light.x), y: finite(light.y) }, camera);
+      const selected = selectedElement?.kind === 'light' && selectedElement.id === light.id;
+      ctx.save();
+      if (selected) {
+        ctx.strokeStyle = 'rgba(255,220,120,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, finite(light.radius)) * camera.zoom, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = '#ffd76a'; ctx.strokeStyle = selected ? '#fff' : '#6c4c12'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(7, 9 * camera.zoom), 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38270a'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✦', p.x, p.y);
+      ctx.restore();
+    }
+  }
+  function drawTokens() {
+    for (const token of scene.tokens) {
+      const p = worldToScreen({ x: finite(token.x), y: finite(token.y) }, camera);
+      const r = Math.max(5, finite(token.radius, finite(token.size, 42) / 2) * camera.zoom);
+      ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU);
+      ctx.fillStyle = token.color || '#b85ee8'; ctx.fill();
+      ctx.lineWidth = Math.max(1, 2 * camera.zoom); ctx.strokeStyle = token.id === selectedToken ? '#fff' : 'rgba(0,0,0,.75)'; ctx.stroke();
+      if (token.src || token.dataUrl) {
+        const entry = loadImage(token.src || token.dataUrl);
+        if (entry?.ready) { ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r - 1, 0, TAU); ctx.clip(); ctx.drawImage(entry.img, p.x - r, p.y - r, r * 2, r * 2); ctx.restore(); }
+      }
+      if (token.name) {
+        ctx.font = `${Math.max(10, 12 * camera.zoom)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(String(token.name), p.x, p.y + r + 3);
+        ctx.fillStyle = '#fff'; ctx.fillText(String(token.name), p.x, p.y + r + 3);
+      }
+      ctx.restore();
+    }
+  }
+  function drawWallDraft() {
+    if (!wallStart) return;
+    ctx.save(); ctx.strokeStyle = '#ffe078'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath();
+    const p = worldToScreen(wallStart, camera); ctx.arc(p.x, p.y, 5, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  function draw() {
+    if (disposed) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    drawBase(); drawGrid(); drawLighting(); drawSegments(); drawLightMarkers(); drawTokens(); drawWallDraft();
+  }
+  function resize() {
+    if (disposed) return;
+    const rect = container.getBoundingClientRect();
+    
