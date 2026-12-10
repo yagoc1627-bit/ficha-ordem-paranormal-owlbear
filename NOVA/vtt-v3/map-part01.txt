@@ -1,0 +1,119 @@
+/* Independent, dependency-free canvas map view for a static VTT. */
+const TAU = Math.PI * 2;
+const MIN_ZOOM = 0.15;
+const MAX_ZOOM = 5;
+const EPSILON = 1e-7;
+let fallbackId = 0;
+
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const copy = value => typeof structuredClone === 'function'
+  ? structuredClone(value)
+  : JSON.parse(JSON.stringify(value));
+const id = prefix => globalThis.crypto?.randomUUID?.() ?? `${prefix}-${Date.now().toString(36)}-${(++fallbackId).toString(36)}`;
+const finite = (n, fallback = 0) => Number.isFinite(Number(n)) ? Number(n) : fallback;
+
+/** World point to CSS-pixel point. Camera center is in world units. */
+export function worldToScreen(point, camera) {
+  return {
+    x: (point.x - camera.x) * camera.zoom + camera.viewportWidth / 2 + (camera.panX || 0),
+    y: (point.y - camera.y) * camera.zoom + camera.viewportHeight / 2 + (camera.panY || 0),
+  };
+}
+/** CSS-pixel point to world point. */
+export function screenToWorld(point, camera) {
+  return {
+    x: (point.x - camera.viewportWidth / 2 - (camera.panX || 0)) / camera.zoom + camera.x,
+    y: (point.y - camera.viewportHeight / 2 - (camera.panY || 0)) / camera.zoom + camera.y,
+  };
+}
+
+/** Nearest non-negative ray/segment intersection parameter; null if parallel or absent. */
+export function raySegmentDistance(origin, direction, segment) {
+  const sx = segment.x2 - segment.x1;
+  const sy = segment.y2 - segment.y1;
+  const den = direction.x * sy - direction.y * sx;
+  if (Math.abs(den) < EPSILON) return null;
+  const qx = segment.x1 - origin.x;
+  const qy = segment.y1 - origin.y;
+  const t = (qx * sy - qy * sx) / den;
+  const u = (qx * direction.y - qy * direction.x) / den;
+  return t >= 0 && u >= -EPSILON && u <= 1 + EPSILON ? t : null;
+}
+
+function opaqueSegments(scene) {
+  const segments = (scene.segments || []).filter(s => s.type === 'wall' || (s.type === 'door' && !s.open));
+  const w = Math.max(1, finite(scene.width, 1000));
+  const h = Math.max(1, finite(scene.height, 700));
+  return segments.concat([
+    { x1: 0, y1: 0, x2: w, y2: 0 }, { x1: w, y1: 0, x2: w, y2: h },
+    { x1: w, y1: h, x2: 0, y2: h }, { x1: 0, y1: h, x2: 0, y2: 0 },
+  ]);
+}
+
+/**
+ * Ray-cast visibility polygon. Wall segments and closed doors block; windows and
+ * open doors intentionally do not. Points are returned in world coordinates.
+ */
+export function visibilityPolygon(scene, light, rayCount = 64) {
+  const origin = { x: finite(light.x), y: finite(light.y) };
+  const radius = Math.max(0, finite(light.radius));
+  if (radius <= 0) return [];
+  const blockers = opaqueSegments(scene);
+  const angles = [];
+  const baseRays = clamp(Math.floor(rayCount) || 64, 16, 256);
+  for (let i = 0; i < baseRays; i++) angles.push(TAU * i / baseRays);
+  for (const s of blockers) {
+    for (const p of [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }]) {
+      const a = Math.atan2(p.y - origin.y, p.x - origin.x);
+      angles.push(a - 1e-5, a, a + 1e-5);
+    }
+  }
+  const points = angles.map(angle => {
+    const direction = { x: Math.cos(angle), y: Math.sin(angle) };
+    let distance = radius;
+    for (const segment of blockers) {
+      const hit = raySegmentDistance(origin, direction, segment);
+      if (hit !== null && hit < distance) distance = hit;
+    }
+    return { x: origin.x + direction.x * distance, y: origin.y + direction.y * distance, angle };
+  });
+  points.sort((a, b) => a.angle - b.angle);
+  return points.map(({ x, y }) => ({ x, y }));
+}
+
+function safeScene(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  return {
+    ...s,
+    width: Math.max(1, finite(s.width, 1600)),
+    height: Math.max(1, finite(s.height, 1000)),
+    background: s.background ?? '#15171b',
+    images: Array.isArray(s.images) ? s.images : [],
+    tokens: Array.isArray(s.tokens) ? s.tokens : [],
+    segments: Array.isArray(s.segments) ? s.segments.map((item, index) => item && typeof item === 'object' ? { ...item, id: item.id ?? `__vtt_segment_${index}` } : item) : [],
+    lights: Array.isArray(s.lights) ? s.lights.map((item, index) => item && typeof item === 'object' ? { ...item, id: item.id ?? `__vtt_light_${index}` } : item) : [],
+    grid: { enabled: false, size: 50, color: '#ffffff', opacity: 0.16, ...(s.grid || {}) },
+  };
+}
+
+/** Mounts a canvas map. Scene is plain JSON data; no storage is performed. */
+export function createMap(container, { getScene, onSceneChange, notify } = {}) {
+  if (!container || typeof container.appendChild !== 'function') throw new TypeError('createMap requires a DOM container');
+  if (typeof getScene !== 'function') throw new TypeError('getScene must be a function returning the JSON scene');
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'vtt-map-toolbar';
+  toolbar.setAttribute('role', 'toolbar');
+  toolbar.setAttribute('aria-label', 'Ferramentas do mapa');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'vtt-map-canvas';
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('aria-label', 'Mapa interativo');
+  canvas.tabIndex = 0;
+  container.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D is unavailable');
+  let scene = safeScene(getScene());
+  let width = 1, height = 1, dpr = 1;
+  let camera = { x: scene.width / 2, y: scene.height / 2, zoom: 1, panX: 0, panY: 0, viewportWidth: 1, viewportHeight: 1 };
+  let fitted = false
