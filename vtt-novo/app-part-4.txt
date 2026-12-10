@@ -1,0 +1,46 @@
+er.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const token = state.tokens.find(t => t.id === drag.id); if (!token) return;
+  token.x = Math.max(0, Math.min(1, (e.clientX-drag.dx-drag.rect.left)/drag.rect.width));
+  token.y = Math.max(0, Math.min(1, (e.clientY-drag.dy-drag.rect.top)/drag.rect.height));
+  const wrap = tokenLayer.querySelector(`[data-id="${drag.id}"]`); if (wrap) { wrap.style.left = `${token.x*100}%`; wrap.style.top = `${token.y*100}%`; }
+});
+tokenLayer.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) { drag = null; save('tokens'); } });
+tokenLayer.addEventListener('pointercancel', () => { if (drag) { drag = null; save('tokens'); } });
+$('#sheetOpen').onclick = () => $('#sheetPanel').classList.remove('hidden');
+$('#sheetClose').onclick = () => $('#sheetPanel').classList.add('hidden');
+$('#playerClose').onclick = () => $('#playerPanel').classList.add('hidden');
+function youtubeEmbed(input) {
+  try { const url = new URL(input); let id = '';
+    if (url.hostname === 'youtu.be') id = url.pathname.slice(1);
+    else if (['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(url.hostname)) id = url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).pop();
+    if (!/^[\w-]{11}$/.test(id)) return null; return `https://www.youtube-nocookie.com/embed/${id}`;
+  } catch { return null; }
+}
+$('#ytLoad').onclick = () => {
+  const url = $('#ytUrl').value.trim(), embed = youtubeEmbed(url); if (!embed) { toast('Cole um link válido de YouTube.'); return; }
+  state.yt = url; save('yt'); $('#playerContent').innerHTML = `<iframe src="${embed}" title="YouTube player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`; $('#playerPanel').classList.remove('hidden');
+};
+$('#backupOut').onclick = () => {
+  const blob = new Blob([JSON.stringify({format:'mesa-sombria-backup-v1', state}, null, 2)], {type:'application/json'});
+  const anchor = document.createElement('a'); anchor.href = URL.createObjectURL(blob); anchor.download = 'mesa-sombria-backup.json'; anchor.click(); setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+};
+$('#backupIn').onchange = async e => {
+  try {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.size > 150*1024*1024) throw Error('Backup acima de 150 MB');
+    const obj = JSON.parse(await file.text());
+    if (obj.format !== 'mesa-sombria-backup-v1' || !obj.state || typeof obj.state !== 'object') throw Error('Formato não reconhecido');
+    const incoming = obj.state;
+    if (incoming.map !== null && incoming.map !== undefined && (typeof incoming.map.name !== 'string' || typeof incoming.map.data !== 'string' || !incoming.map.data.startsWith('data:image/'))) throw Error('Mapa inválido no backup');
+    if (incoming.tokens !== undefined && (!Array.isArray(incoming.tokens) || incoming.tokens.some(t => !t || typeof t.id !== 'string' || typeof t.data !== 'string' || !t.data.startsWith('data:image/')))) throw Error('Tokens inválidos no backup');
+    if (incoming.media !== undefined && (!Array.isArray(incoming.media) || incoming.media.some(m => !m || !['audio','image','video'].includes(m.kind) || typeof m.data !== 'string'))) throw Error('Handouts inválidos no backup');
+    state = {...state, ...incoming}; state.tokens = Array.isArray(state.tokens) ? state.tokens : []; state.media = Array.isArray(state.media) ? state.media : [];
+    versions = {...versions, ...(incoming._syncVersions || {})}; save(FIELDS); toast('Backup importado.');
+  } catch (err) { toast(err.message || 'Falha ao importar backup.'); }
+  finally { e.target.value = ''; }
+};
+function roomDialog() {
+  if (room) { toast('Você já está conectado a uma sala.'); return; }
+  const modal = document.createElement('div'); modal.className = 'room-modal';
+  modal.innerHTML = `<div class="room-box"><h3>Sala multiplayer</h3><p>Trystero conecta
