@@ -1,0 +1,23 @@
+/* Standalone controls for luzes.js; import alongside the VTT stylesheet. */
+.ovtt-light-controls {
+  display: flex; flex: 1 1 100%; min-width: 0; align-items: center; flex-wrap: wrap;
+  gap: 7px; padding: 7px 9px; border: 1px solid var(--ovtt-border, #3a3d43);
+  border-radius: 8px; background: var(--background-secondary, #22252b);
+}
+.ovtt-light-controls > * { font: inherit; }
+.ovtt-light-title { font-weight: 700; margin-right: 2px; }
+.ovtt-light-kind { min-height: 38px; min-width: 112px; }
+.ovtt-light-color { width: 42px; height: 38px; padding: 2px; }
+.ovtt-light-radius-label { display: inline-flex; align-items: center; gap: 6px; min-width: 145px; color: var(--text-muted, #aaa); font-size: .85em; }
+.ovtt-light-radius { width: min(25vw, 180px); min-width: 72px; accent-color: var(--interactive-accent, #7c6af2); }
+.ovtt-light-controls button { min-height: 40px; padding: 5px 10px; cursor: pointer; touch-action: manipulation; }
+.ovtt-light-controls button.is-active { background: var(--interactive-accent, #7c6af2); color: var(--text-on-accent, #fff); }
+.ovtt-light-controls button:disabled { opacity: .55; cursor: default; }
+.ovtt-light-controls button[aria-pressed="false"] { border-color: var(--background-modifier-border, #555); opacity: .8; }
+.ovtt-light-status { flex: 1 1 100%; color: var(--text-muted, #aaa); font-size: .78em; }
+@media (max-width: 760px) {
+  .ovtt-light-controls { gap: 6px; padding: 6px; }
+  .ovtt-light-controls button { min-height: 42px; }
+  .ovtt-light-radius-label { flex: 1 1 135px; }
+  .ovtt-light-status { font-size: .75em; }
+}
