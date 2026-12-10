@@ -1,0 +1,299 @@
+.ovtt-root {
+  --ovtt-surface: var(--background-secondary, #22252b);
+  --ovtt-border: var(--background-modifier-border, #3a3d43);
+  display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 440px; padding: 10px; box-sizing: border-box; overflow: auto;
+}
+.ovtt-root * { box-sizing: border-box; }
+.ovtt-header { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.ovtt-header strong { font-size:1.1em; }
+.ovtt-hint,.ovtt-muted,.ovtt-disclaimer { color:var(--text-muted); }
+.ovtt-hint { font-size:.82em; }
+.ovtt-toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.ovtt-toolbar select { flex:1 1 220px; min-width:150px; }
+.ovtt-toolbar button,.ovtt-side-actions button,.ovtt-card button,.ovtt-sync button { min-height:36px; }
+.ovtt-root button,.ovtt-root select,.ovtt-root input { font:inherit; }
+.ovtt-root button { cursor:pointer; touch-action:manipulation; }
+.ovtt-root button.is-active { background:var(--interactive-accent); color:var(--text-on-accent); }
+.ovtt-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,320px); gap:10px; flex:1 1 auto; min-height:300px; }
+.ovtt-stage-wrap { position:relative; overflow:hidden; min-width:0; min-height:300px; border:1px solid var(--ovtt-border); border-radius:8px; background:#17191d; touch-action:none; }
+.ovtt-canvas { display:block; width:100%; height:100%; touch-action:none; user-select:none; }
+.ovtt-sidebar { min-width:0; max-height:min(76vh,760px); overflow:auto; padding:8px; border:1px solid var(--ovtt-border); border-radius:8px; background:var(--ovtt-surface); }
+.ovtt-sidebar h3,.ovtt-sync h3 { margin:4px 0 10px; font-size:1em; }
+.ovtt-side-actions { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.ovtt-side-actions button { flex:1 1 auto; }
+.ovtt-card { margin:8px 0; padding:8px; border:1px solid var(--ovtt-border); border-radius:7px; background:var(--background-primary, #1d1f23); }
+.ovtt-card.is-selected { border-color:var(--interactive-accent); box-shadow:0 0 0 1px var(--interactive-accent); }
+.ovtt-card-top { display:flex; gap:6px; align-items:center; }
+.ovtt-card-top input { flex:1; min-width:0; }
+.ovtt-card-top button { width:38px; font-size:1.2em; }
+.ovtt-hp { display:flex; gap:6px; align-items:center; margin:8px 0; }
+.ovtt-hp input { width:64px; }
+.ovtt-token-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; padding:8px; border:1px solid var(--ovtt-border); border-radius:7px; }
+.ovtt-token-stats > strong { grid-column:1/-1; font-size:.88em; }
+.ovtt-stat-control { display:flex; min-width:0; flex-direction:column; gap:4px; color:var(--text-muted); font-size:.76em; }
+.ovtt-stat-control input { width:100%; min-width:0; min-height:44px; padding:5px; }
+.ovtt-attrs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.ovtt-attr { display:grid; grid-template-columns:minmax(0,1fr) 50px 42px; gap:4px; align-items:center; }
+.ovtt-attr span { font-size:.78em; overflow:hidden; text-overflow:ellipsis; }
+.ovtt-attr input { min-width:0; width:50px; }
+.ovtt-attr button { min-height:30px; padding:2px 4px; }
+.ovtt-light { display:flex; gap:6px; align-items:center; margin-top:8px; }
+.ovtt-light input[type=range] { flex:1; min-width:40px; }
+.ovtt-light input[type=color] { width:34px; height:32px; padding:2px; }
+.ovtt-sheet-btn,.ovtt-check-btn { width:100%; margin-top:7px; }
+.ovtt-sync { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:8px; padding:10px; border:1px solid var(--ovtt-border); border-radius:8px; background:var(--ovtt-surface); }
+.ovtt-sync h3,.ovtt-sync .ovtt-disclaimer { grid-column:1/-1; margin:0; }
+.ovtt-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.ovtt-field label { font-size:.8em; color:var(--text-muted); }
+.ovtt-field input,.ovtt-sync select { width:100%; min-width:0; }
+.ovtt-sync select { min-height:36px; }
+.ovtt-sync .ovtt-side-actions { margin:0; }
+.ovtt-disclaimer { font-size:.75em; line-height:1.4; }
+.ovtt-log { max-height:110px; overflow:auto; padding:7px 9px; border-left:3px solid var(--interactive-accent); background:var(--background-secondary, #22252b); font-size:.82em; }
+.ovtt-log-line { padding:2px 0; }
+@media (max-width:760px) {
+  .ovtt-root { padding:7px; gap:8px; min-height:360px; }
+  .ovtt-layout { flex:0 0 auto; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(260px,52vh) auto; }
+  .ovtt-stage-wrap { min-height:260px; }
+  .ovtt-sidebar { max-height:none; }
+  .ovtt-sync-details, .ovtt-log { flex:0 0 auto; }
+  .ovtt-sync { grid-template-columns:minmax(0,1fr); }
+  .ovtt-sync h3,.ovtt-sync .ovtt-disclaimer { grid-column:auto; }
+  .ovtt-toolbar button { min-height:40px; }
+}
+@media (max-width:380px) {
+  .ovtt-attrs { grid-template-columns:minmax(0,1fr); }
+  .ovtt-toolbar select { flex-basis:100%; }
+}
+
+.ovtt-sync-details { min-width:0; }
+.ovtt-sync-details > summary { padding:10px; border:1px solid var(--ovtt-border); border-radius:8px; cursor:pointer; }
+.ovtt-sync-details[open] > summary { margin-bottom:8px; }
+
+/* Mobile/touch pass: large targets, wrapping tools, and an independently scrollable sheet panel. */
+.ovtt-toolbar { gap:7px; }
+.ovtt-toolbar button { min-height:40px; padding:6px 10px; }
+.ovtt-compact-control { display:inline-flex; align-items:center; gap:5px; padding:0 5px; color:var(--text-muted); font-size:.82em; }
+.ovtt-compact-control input { width:64px; min-height:38px; }
+.ovtt-avatar select { width:100%; min-height:38px; margin-top:7px; }
+.ovtt-stage-wrap,.ovtt-canvas { touch-action:none; }
+.ovtt-header .ovtt-hint { color:var(--text-warning, #e7a94a); }
+@media (max-width:760px) {
+  .ovtt-root { min-height:0; padding:7px; }
+  .ovtt-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(250px,46vh) minmax(150px,38vh); gap:8px; }
+  .ovtt-stage-wrap { min-height:250px; }
+  .ovtt-sidebar { max-height:38vh; overflow-y:auto; overscroll-behavior:contain; }
+  .ovtt-toolbar { max-height:24vh; overflow-y:auto; align-content:flex-start; }
+  .ovtt-toolbar button { min-height:42px; }
+  .ovtt-hp input { width:72px; min-height:38px; }
+  .ovtt-attr input { min-height:38px; }
+  .ovtt-attr button { min-height:38px; }
+}
+@media (max-width:380px) {
+  .ovtt-layout { grid-template-rows:minmax(230px,42vh) minmax(150px,38vh); }
+  .ovtt-toolbar button { flex:1 1 29%; padding:5px; }
+  .ovtt-attrs { grid-template-columns:minmax(0,1fr); }
+}
+
+
+/* ---- luzes.css (agregado aqui para o carregamento único do plugin) ---- */
+/* Fonte correspondente: luzes.css; não importar novamente para evitar duplicação. */
+.ovtt-light-controls {
+  display: flex; flex: 1 1 100%; min-width: 0; align-items: center; flex-wrap: wrap;
+  gap: 7px; padding: 7px 9px; border: 1px solid var(--ovtt-border, #3a3d43);
+  border-radius: 8px; background: var(--background-secondary, #22252b);
+}
+.ovtt-light-controls > * { font: inherit; }
+.ovtt-light-title { font-weight: 700; margin-right: 2px; }
+.ovtt-light-kind { min-height: 38px; min-width: 112px; }
+.ovtt-light-color { width: 42px; height: 38px; padding: 2px; }
+.ovtt-light-radius-label { display: inline-flex; align-items: center; gap: 6px; min-width: 145px; color: var(--text-muted, #aaa); font-size: .85em; }
+.ovtt-light-radius { width: min(25vw, 180px); min-width: 72px; accent-color: var(--interactive-accent, #7c6af2); }
+.ovtt-light-controls button { min-height: 40px; padding: 5px 10px; cursor: pointer; touch-action: manipulation; }
+.ovtt-light-controls button.is-active { background: var(--interactive-accent, #7c6af2); color: var(--text-on-accent, #fff); }
+.ovtt-light-controls button[aria-pressed="false"] { border-color: var(--background-modifier-border, #555); opacity: .8; }
+.ovtt-light-controls button:disabled { opacity: .55; cursor: default; }
+.ovtt-light-status { flex: 1 1 100%; color: var(--text-muted, #aaa); font-size: .78em; }
+@media (max-width: 760px) {
+  .ovtt-light-controls { gap: 6px; padding: 6px; }
+  .ovtt-light-controls button { min-height: 42px; }
+  .ovtt-light-radius-label { flex: 1 1 135px; }
+  .ovtt-light-status { font-size: .75em; }
+}
+
+
+/* ---- tela-cheia.css: included inline for Obsidian stylesheet compatibility ---- */
+/* Import this file from styles.css; class is toggled by tela-cheia.js. */
+.ovtt-root .ovtt-map-fullscreen-toggle {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--background-modifier-border, #3a3d43);
+  border-radius: 8px;
+  background: var(--background-secondary, #22252b);
+  color: var(--text-normal, #eee);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The canvas gets the whole view; this is CSS-only, not the browser Fullscreen API. */
+.ovtt-root.ovtt-map-fullscreen {
+  position: fixed !important;
+  top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  background: var(--background-primary, #1d1f23) !important;
+}
+
+/* Keep the exit control in the former header; hide its title and hint only. */
+.ovtt-root.ovtt-map-fullscreen > .ovtt-header { display: contents !important; }
+.ovtt-root.ovtt-map-fullscreen > .ovtt-header > :not(.ovtt-map-fullscreen-toggle) { display: none !important; }
+.ovtt-root.ovtt-map-fullscreen > .ovtt-toolbar,
+.ovtt-root.ovtt-map-fullscreen > .ovtt-sync-details,
+.ovtt-root.ovtt-map-fullscreen > .ovtt-log,
+.ovtt-root.ovtt-map-fullscreen .ovtt-sidebar { display: none !important; }
+
+.ovtt-root.ovtt-map-fullscreen > .ovtt-layout {
+  display: grid !important;
+  flex: 1 1 auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  gap: 0 !important;
+}
+.ovtt-root.ovtt-map-fullscreen .ovtt-stage-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.ovtt-root.ovtt-map-fullscreen .ovtt-canvas { width: 100% !important; height: 100% !important; }
+.ovtt-root.ovtt-map-fullscreen .ovtt-map-fullscreen-toggle {
+  position: fixed !important;
+  top: 8px !important; right: 8px !important;
+  top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 8px) !important;
+  z-index: 10001 !important;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 !important;
+  box-shadow: 0 2px 12px #0008;
+}
+
+@media (max-width: 760px) {
+  .ovtt-root.ovtt-map-fullscreen { min-height: 0 !important; }
+  .ovtt-root.ovtt-map-fullscreen > .ovtt-layout { grid-template-rows: minmax(0, 1fr) !important; }
+  .ovtt-root.ovtt-map-fullscreen .ovtt-stage-wrap { min-height: 0 !important; }
+}
+
+
+/* ---- dnd-sheet.css: included inline for Obsidian stylesheet compatibility ---- */
+/* Include this file from the plugin; all selectors are scoped to .dnd-sheet. */
+.dnd-sheet {
+  min-width: 0;
+  --dnd-accent: var(--interactive-accent, #8b1e2d);
+  --dnd-border: var(--background-modifier-border, #7776);
+  --dnd-surface: var(--background-secondary, #222);
+  color: var(--text-normal, inherit);
+  font-size: var(--font-ui-small, 0.9rem);
+  max-width: 100%;
+}
+.dnd-sheet * { box-sizing: border-box; }
+.dnd-header { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin-bottom:.65rem; }
+.dnd-header h2 { margin:0; font-size:1.3em; }
+.dnd-save-status { font-size:.85em; color:var(--text-muted); }
+.dnd-save-status.dnd-error { color:var(--text-error, #d33); }
+.dnd-tabs { display:flex; gap:.35rem; overflow-x:auto; padding:.25rem 0 .6rem; border-bottom:1px solid var(--dnd-border); }
+.dnd-tab { flex:0 0 auto; min-height:42px; padding:.55rem .9rem; border:1px solid var(--dnd-border); border-radius:8px; background:var(--dnd-surface); color:inherit; cursor:pointer; touch-action:manipulation; }
+.dnd-tab.is-active { border-color:var(--dnd-accent); background:color-mix(in srgb, var(--dnd-accent) 16%, var(--dnd-surface)); font-weight:700; }
+.dnd-tab:focus-visible,.dnd-add:focus-visible,.dnd-remove:focus-visible,.dnd-input:focus-visible,.dnd-roll-button:focus-visible { outline:2px solid var(--dnd-accent); outline-offset:2px; }
+.dnd-skill-name { min-width:0; overflow-wrap:anywhere; }
+.dnd-panel { padding:.5rem 0; }
+.dnd-section { margin:0 0 1rem; padding:.75rem; border:1px solid var(--dnd-border); border-radius:10px; }
+.dnd-section h3 { margin:0 0 .7rem; font-size:1.05em; }
+.dnd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 150px),1fr)); gap:.65rem; align-items:end; }
+.dnd-field { display:flex; min-width:0; flex-direction:column; gap:.25rem; }
+.dnd-field-label { color:var(--text-muted); font-size:.82em; }
+.dnd-input { width:100%; min-height:40px; padding:.5rem .6rem; border:1px solid var(--dnd-border); border-radius:6px; background:var(--background-primary, #111); color:var(--text-normal, inherit); font:inherit; }
+textarea.dnd-input { resize:vertical; min-height:5rem; }
+.dnd-wide { grid-column:1/-1; }
+.dnd-ability { display:grid; grid-template-columns:1fr 1fr auto auto; align-items:end; gap:.4rem; padding:.55rem; border-radius:8px; background:var(--dnd-surface); }
+.dnd-ability strong { grid-column:1/-1; }
+.dnd-mod,.dnd-result { min-width:2.7rem; padding:.45rem .3rem; border-radius:6px; background:var(--background-primary, #111); text-align:center; }
+.dnd-skill-row { display:grid; grid-template-columns:minmax(105px,1fr) auto auto minmax(68px,.4fr) auto auto; align-items:center; gap:.45rem; padding:.5rem 0; border-bottom:1px solid var(--dnd-border); }
+.dnd-skill-row:last-child { border-bottom:0; }
+.dnd-skill-row .dnd-field { max-width:92px; }
+.dnd-roll-button { display:inline-flex; align-items:center; justify-content:center; min-width:42px; min-height:42px; padding:.35rem; border:1px solid var(--dnd-border); border-radius:7px; background:var(--dnd-surface); color:inherit; cursor:pointer; touch-action:manipulation; }
+.dnd-roll-feedback { grid-column:1/-1; color:var(--text-muted); font-size:.85em; }
+.dnd-check { display:inline-flex; align-items:center; gap:.3rem; min-height:42px; white-space:nowrap; touch-action:manipulation; }
+.dnd-check input { width:20px; height:20px; accent-color:var(--dnd-accent); }
+.dnd-entry { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:.55rem; align-items:end; padding:.6rem 0; border-bottom:1px solid var(--dnd-border); }
+.dnd-entry:last-child { border-bottom:0; }
+.dnd-remove,.dnd-add { min-height:42px; padding:.5rem .75rem; border:1px solid var(--dnd-border); border-radius:7px; background:var(--dnd-surface); color:inherit; cursor:pointer; touch-action:manipulation; }
+.dnd-remove { justify-self:start; }
+.dnd-add { margin-top:.65rem; border-color:var(--dnd-accent); }
+.dnd-slots { grid-column:1/-1; margin-top:.5rem; }
+.dnd-slots h4 { margin:.25rem 0 .5rem; }
+.dnd-slot-row { display:grid; grid-template-columns:minmax(80px,1fr) repeat(2,minmax(75px,.6fr)); gap:.5rem; align-items:end; padding:.3rem 0; }
+.dnd-slot-row > span { padding:.6rem 0; }
+@media (max-width:600px) {
+  .dnd-section { padding:.6rem; }
+  .dnd-ability { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto; gap:.3rem; }
+  .dnd-skill-row { grid-template-columns:minmax(0,1fr) auto auto; gap:.25rem; font-size:.88em; }
+  .dnd-skill-row .dnd-skill-name { grid-column:1/-1; }
+  .dnd-skill-row .dnd-check { min-width:0; white-space:normal; }
+  .dnd-skill-row .dnd-field { grid-column:1; max-width:78px; }
+  .dnd-skill-row .dnd-result { grid-column:2; }
+  .dnd-skill-row .dnd-roll-button { grid-column:3; }
+  .dnd-skill-row .dnd-field-label { display:none; }
+  .dnd-skill-row .dnd-input { min-height:38px; padding:.35rem; }
+  .dnd-entry { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dnd-entry .dnd-field:last-of-type:nth-child(odd) { grid-column:1/-1; }
+}
+
+.dnd-input[aria-invalid="true"] { border-color: var(--text-error, #d44); }
+
+
+/* ---- pontos-interesse.css (agregado aqui para o carregamento único) ---- */
+/* Fonte correspondente: pontos-interesse.css; não importar novamente. */
+.ovtt-poi-controls {
+  display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: wrap; align-items: center;
+  gap: 7px; padding: 8px; border: 1px solid var(--ovtt-border, #3a3d43);
+  border-radius: 8px; background: var(--background-secondary, #22252b);
+}
+.ovtt-poi-title { flex: 0 0 100%; font-size: .9em; }
+.ovtt-poi-fields { display: grid; flex: 1 1 100%; grid-template-columns: minmax(120px, .8fr) minmax(180px, 1.5fr); gap: 7px; min-width: 0; }
+.ovtt-poi-name, .ovtt-poi-description { width: 100%; min-width: 0; min-height: 40px; font: inherit; }
+.ovtt-poi-description { min-height: 56px; resize: vertical; }
+.ovtt-poi-actions { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 7px; }
+.ovtt-poi-actions button { min-height: 42px; padding: 6px 10px; cursor: pointer; touch-action: manipulation; }
+.ovtt-poi-actions button.is-active { background: var(--interactive-accent, #7c6af2); color: var(--text-on-accent, #fff); }
+.ovtt-poi-actions button:disabled { opacity: .55; cursor: default; }
+.ovtt-poi-status { flex: 1 1 100%; min-width: 0; color: var(--text-muted, #aaa); font-size: .78em; }
+@media (max-width: 760px) {
+  .ovtt-poi-controls { gap: 6px; padding: 7px; }
+  .ovtt-poi-fields { grid-template-columns: minmax(0, 1fr); }
+  .ovtt-poi-actions button { min-height: 44px; }
+}
