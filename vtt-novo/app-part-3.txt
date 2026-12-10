@@ -1,0 +1,40 @@
+alt = t.name; img.title = 'Arraste para mover';
+    const label = document.createElement('div'); label.className = 'token-label'; label.textContent = t.name;
+    wrap.append(img, label); tokenLayer.append(wrap);
+  }
+  renderMedia();
+}
+function renderMedia() {
+  const audioList = $('#audioList'), handouts = $('#handouts'); audioList.replaceChildren(); handouts.replaceChildren();
+  state.media.forEach(m => {
+    if (m.kind === 'audio') { const a = document.createElement('audio'); a.controls = true; a.src = m.data; a.title = m.name; audioList.append(a); }
+    else if (m.kind === 'image') { const img = document.createElement('img'); img.src = m.data; img.alt = m.name; img.title = m.name; img.onclick = () => showHandout(m); handouts.append(img); }
+    else if (m.kind === 'video') { const video = document.createElement('video'); video.src = m.data; video.controls = true; video.title = m.name; handouts.append(video); }
+  });
+}
+function showHandout(m) {
+  const w = window.open('', '_blank');
+  if (w) { const el = w.document.createElement(m.kind === 'image' ? 'img' : 'video'); el.src = m.data; el.style.cssText = 'max-width:100%;max-height:100vh;display:block;margin:auto'; if (m.kind !== 'image') { el.controls = true; el.autoplay = true; } w.document.body.append(el); w.document.title = m.name; }
+}
+function fileData(file) {
+  return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(reader.error); reader.readAsDataURL(file); });
+}
+async function imageUpload(file) {
+  if (file.size > 20*1024*1024) { toast('Arquivo acima de 20 MB — escolha menor.'); return null; }
+  return {name:file.name, data:await fileData(file)};
+}
+$('#mapUpload').onchange = async e => { const file = e.target.files[0]; try { if (file) { const item = await imageUpload(file); if (item) { state.map = item; save('map'); } } } catch { toast('Não foi possível ler o mapa.'); } finally { e.target.value = ''; } };
+$('#tokenUpload').onchange = async e => { try { for (const file of [...e.target.files]) { const item = await imageUpload(file); if (item) state.tokens.push({id:uid(), name:item.name.replace(/\.[^.]+$/, ''), data:item.data, x:.45+Math.random()*.1, y:.45+Math.random()*.1}); } if (e.target.files.length) save('tokens'); } catch { toast('Não foi possível ler um token.'); } finally { e.target.value = ''; } };
+$('#audioUpload').onchange = async e => { try { for (const file of [...e.target.files]) { if (file.size > 20*1024*1024) { toast(`${file.name}: máximo 20 MB`); continue; } state.media.push({id:uid(), kind:'audio', name:file.name, data:await fileData(file)}); } if (e.target.files.length) save('media'); } catch { toast('Não foi possível ler o áudio.'); } finally { e.target.value = ''; } };
+$('#handoutUpload').onchange = async e => { try { for (const file of [...e.target.files]) { if (file.size > 20*1024*1024) { toast(`${file.name}: máximo 20 MB`); continue; } state.media.push({id:uid(), kind:file.type.startsWith('video')?'video':'image', name:file.name, data:await fileData(file)}); } if (e.target.files.length) save('media'); } catch { toast('Não foi possível ler o handout.'); } finally { e.target.value = ''; } };
+$('#notes').oninput = e => { state.notes = e.target.value; clearTimeout(window.noteTimer); window.noteTimer = setTimeout(() => save('notes'), 400); };
+$('#gridToggle').onclick = () => { state.grid = !state.grid; save('grid'); };
+$('#gridSize').oninput = e => { state.gridSize = +e.target.value; save('gridSize'); };
+let drag = null;
+tokenLayer.addEventListener('pointerdown', e => {
+  const wrap = e.target.closest('.token-wrap'); if (!wrap) return; e.preventDefault();
+  const rect = stage.getBoundingClientRect(), token = state.tokens.find(t => t.id === wrap.dataset.id); if (!token) return;
+  drag = {id:token.id, pid:e.pointerId, dx:e.clientX-(rect.left+token.x*rect.width), dy:e.clientY-(rect.top+token.y*rect.height), rect};
+  wrap.setPointerCapture(e.pointerId);
+});
+tokenLay
