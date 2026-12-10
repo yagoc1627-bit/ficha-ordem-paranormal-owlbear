@@ -1,0 +1,117 @@
+ement('h2', '', 'Handout e música'));
+  const mediaControls = element('div', 'show-v3-controls show-v3-media-controls');
+  const imageInput = element('input', 'show-v3-file-input');
+  imageInput.type = 'file';
+  imageInput.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  imageInput.setAttribute('aria-label', 'Escolher imagem de handout');
+  const imageLabel = element('label', 'show-v3-button', 'Escolher handout');
+  imageLabel.append(imageInput);
+  const imageSend = element('button', 'show-v3-button', 'Mostrar handout');
+  imageSend.type = 'button';
+  imageSend.disabled = true;
+  const audioInput = element('input', 'show-v3-file-input');
+  audioInput.type = 'file';
+  audioInput.accept = 'audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/webm,audio/flac,audio/x-m4a';
+  audioInput.setAttribute('aria-label', 'Escolher arquivo de música');
+  const audioLabel = element('label', 'show-v3-button', 'Escolher música');
+  audioLabel.append(audioInput);
+  const audioSend = element('button', 'show-v3-button', 'Enviar música');
+  audioSend.type = 'button';
+  audioSend.disabled = true;
+  mediaControls.append(imageLabel, imageSend, audioLabel, audioSend);
+  mediaSection.append(mediaControls);
+  const mediaStatus = element('p', 'show-v3-status', 'Nenhum handout ou áudio selecionado.');
+  mediaStatus.setAttribute('aria-live', 'polite');
+  mediaSection.append(mediaStatus);
+  const mediaDisplay = element('div', 'show-v3-media-display');
+  mediaSection.append(mediaDisplay);
+  panel.append(mediaSection);
+
+  const status = element('p', 'show-v3-status show-v3-global-status', 'Pronto.');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  panel.append(status);
+  shell.append(panel, reopen);
+  container.append(shell);
+
+  const announce = (message) => {
+    status.textContent = message;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { if (!destroyed && status.textContent === message) status.textContent = 'Pronto.'; }, 7000);
+  };
+  const transmit = async (kind, payload) => {
+    try {
+      await send({ type: MESSAGE_TYPE, kind, payload });
+      return true;
+    } catch (error) {
+      announce(`Não foi possível enviar: ${error?.message || 'falha de rede'}.`);
+      return false;
+    }
+  };
+
+  function renderDice(sides, results, animate = false) {
+    diceStage.replaceChildren();
+    const row = element('div', 'show-v3-dice-row');
+    results.forEach((value, index) => {
+      const card = element('div', 'show-v3-die-wrap');
+      const die = element('div', `show-v3-die show-v3-d${sides}${animate ? ' show-v3-rolling' : ''}`);
+      die.setAttribute('aria-hidden', 'true');
+      for (let face = 0; face < Math.min(sides, 6); face++) {
+        const facet = element('span', 'show-v3-die-facet', face === 0 ? String(value) : '');
+        die.append(facet);
+      }
+      const result = element('strong', 'show-v3-result', String(value));
+      card.append(die, result);
+      card.setAttribute('aria-label', `Dado ${index + 1}: ${value} em d${sides}`);
+      row.append(card);
+    });
+    diceStage.append(row);
+    const total = results.reduce((sum, n) => sum + n, 0);
+    diceStage.append(element('p', 'show-v3-total', `${results.length > 1 ? 'Total' : 'Resultado'}: ${total}`));
+  }
+
+  async function roll(sides = Number(dieSelect.value), count = Number(countInput.value)) {
+    sides = Number(sides);
+    count = Number(count);
+    if (!DICE.has(sides) || !Number.isInteger(count) || count < 1 || count > 8) {
+      announce('Use um dado listado e quantidade de 1 a 8.');
+      return null;
+    }
+    let results;
+    try { results = Array.from({ length: count }, () => unbiasedInt(sides)); }
+    catch (error) { announce(error.message); return null; }
+    dieSelect.value = String(sides);
+    countInput.value = String(count);
+    renderDice(sides, results, true);
+    const payload = { id: uid(), sides, results, total: results.reduce((sum, n) => sum + n, 0), at: Date.now() };
+    const sent = await transmit('dice', payload);
+    announce(sent ? `Rolagem enviada: d${sides} → ${results.join(', ')}.` : `Resultado local: ${results.join(', ')}; envio falhou.`);
+    return payload;
+  }
+  rollButton.addEventListener('click', () => { void roll(); });
+
+  function showMedia(item) {
+    currentMedia = item;
+    pendingStart = null;
+    if (activeAudio) { activeAudio.pause(); activeAudio.removeAttribute('src'); activeAudio.load(); activeAudio = null; }
+    mediaDisplay.replaceChildren();
+    mediaStatus.textContent = `${item.kind === 'handout' ? 'Handout' : 'Música'}: ${item.name} · ${formatBytes(item.size)}${item.remote ? ' · recebido da sala' : ''}`;
+    if (item.kind === 'handout') {
+      const image = element('img', 'show-v3-handout');
+      image.src = item.data;
+      image.alt = item.name;
+      image.loading = 'lazy';
+      mediaDisplay.append(image);
+      return;
+    }
+    const audio = element('audio', 'show-v3-audio');
+    audio.preload = 'metadata';
+    audio.src = item.data;
+    audio.controls = true;
+    audio.setAttribute('aria-label', `Prévia de áudio: ${item.name}`);
+    activeAudio = audio;
+    const actions = element('div', 'show-v3-controls');
+    const play = element('button', 'show-v3-button show-v3-primary', 'Iniciar áudio');
+    play.type = 'button';
+    const pause = element('button', 'show-v3-button', 'Pausar para todos');
+    pause.type
