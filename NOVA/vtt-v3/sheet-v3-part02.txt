@@ -1,0 +1,60 @@
+heet-panel="skills" aria-labelledby="sheet-skills-title" hidden><div class="vtt-sheet-section-title"><div><p class="vtt-sheet-eyebrow">REGISTRO</p><h2 id="sheet-skills-title">Perícias</h2></div><button type="button" class="vtt-sheet-action" data-sheet-add-skill>+ Adicionar</button></div><p class="vtt-sheet-note">Níveis e bônus são anotações editáveis; nenhuma regra ou rolagem é calculada aqui.</p><div class="vtt-sheet-skill-list" aria-label="Lista rolável de perícias">${rows || '<p class="vtt-sheet-empty">Nenhuma perícia adicionada.</p>'}</div></section>`;
+}
+
+function renderInventory(sheet) {
+  const rows = sheet.inventory.map((item, index) => {
+    if (!item || typeof item !== 'object') { item = { name: asText(item), quantity: 1, notes: '' }; sheet.inventory[index] = item; }
+    item.quantity ??= 1; item.notes ??= '';
+    return `<article class="vtt-sheet-inventory-item"><div class="vtt-sheet-inventory-fields">${field('Item', `inventory.${index}.name`, item.name, { hint: 'Nome do item' })}${field('Qtd.', `inventory.${index}.quantity`, item.quantity, { type: 'number' })}${field('Notas', `inventory.${index}.notes`, item.notes, { hint: 'Opcional' })}</div><button type="button" class="vtt-sheet-remove" data-sheet-remove-item="${index}" aria-label="Remover item">Remover</button></article>`;
+  }).join('');
+  return `<section class="vtt-sheet-panel" data-sheet-panel="inventory" aria-labelledby="sheet-inventory-title" hidden><div class="vtt-sheet-section-title"><div><p class="vtt-sheet-eyebrow">EQUIPAMENTO</p><h2 id="sheet-inventory-title">Mochila</h2></div><button type="button" class="vtt-sheet-action" data-sheet-add-item>+ Adicionar item</button></div><div class="vtt-sheet-inventory-list">${rows || '<p class="vtt-sheet-empty">A mochila está vazia.</p>'}</div></section>`;
+}
+
+function renderChat(sheet) {
+  const rows = sheet.chat.map(entry => {
+    const item = typeof entry === 'string' ? { text: entry } : (entry || {});
+    const author = item.author ?? item.name ?? 'Registro';
+    const text = item.text ?? item.message ?? '';
+    return `<article class="vtt-sheet-chat-entry"><span>${escapeHtml(author)}</span><p>${escapeHtml(text)}</p>${item.time ? `<time>${escapeHtml(item.time)}</time>` : ''}</article>`;
+  }).join('');
+  return `<section class="vtt-sheet-panel" data-sheet-panel="chat" aria-labelledby="sheet-chat-title" hidden><div class="vtt-sheet-section-title"><div><p class="vtt-sheet-eyebrow">MESA</p><h2 id="sheet-chat-title">Chat</h2></div></div><p class="vtt-sheet-note">Registro somente de leitura fornecido pelo anfitrião. O módulo não envia mensagens.</p><div class="vtt-sheet-chat-list">${rows || '<p class="vtt-sheet-empty">Nenhuma mensagem disponível.</p>'}</div></section>`;
+}
+
+/**
+ * Mount an editable, dependency-free sheet view. The host owns persistence.
+ * @param {HTMLElement} container mount point
+ * @param {object} sheet mutable plain-data character sheet
+ * @param {(sheet: object, change: {path: string, value: unknown}) => void} onChange save callback
+ * @param {(request: object) => void} onRoll optional host-provided roll request callback
+ * @returns {{render(): void, setTab(tab: string): void, getSheet(): object, destroy(): void}}
+ */
+export function renderSheet(container, sheet, onChange = () => {}, onRoll = () => {}) {
+  if (!container || typeof container.appendChild !== 'function') throw new TypeError('renderSheet requires a DOM container');
+  if (!sheet || typeof sheet !== 'object' || Array.isArray(sheet)) throw new TypeError('sheet must be a mutable object');
+  if (typeof onChange !== 'function' || typeof onRoll !== 'function') throw new TypeError('onChange and onRoll must be functions');
+  sheet = ensureSheet(sheet);
+  let activeTab = 'profile';
+  let destroyed = false;
+  const root = document.createElement('div');
+  root.className = 'vtt-sheet';
+  root.setAttribute('aria-label', 'Ficha de personagem');
+  container.appendChild(root);
+
+  const setTab = tab => {
+    if (!TABS.includes(tab)) return;
+    activeTab = tab;
+    root.querySelectorAll('[data-sheet-tab]').forEach(button => {
+      const active = button.dataset.sheetTab === activeTab;
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    root.querySelectorAll('[data-sheet-panel]').forEach(panel => { panel.hidden = panel.dataset.sheetPanel !== activeTab; });
+  };
+  const render = () => {
+    if (destroyed) return;
+    root.innerHTML = `<header class="vtt-sheet-header"><span class="vtt-sheet-brand"><span aria-hidden="true">✦</span> FICHA</span><span class="vtt-sheet-header-caption">PERSONAGEM</span></header><nav class="vtt-sheet-tabs" role="tablist" aria-label="Seções da ficha">${TABS.map(tab => `<button type="button" role="tab" data-sheet-tab="${tab}" aria-controls="sheet-panel-${tab}" aria-selected="${tab === activeTab}">${TAB_LABELS[tab]}</button>`).join('')}</nav><main class="vtt-sheet-content">${renderProfile(sheet)}${renderSkills(sheet)}${renderInventory(sheet)}${renderChat(sheet)}</main>`;
+    root.querySelectorAll('[data-sheet-panel]').forEach(panel => { panel.id = `sheet-panel-${panel.dataset.sheetPanel}`; panel.hidden = panel.dataset.sheetPanel !== activeTab; });
+    root.querySelectorAll('[data-sheet-tab]').forEach(button => { button.tabIndex = button.dataset.sheetTab === activeTab ? 0 : -1; });
+  };
+
+  const assignPath = (path, value) => {

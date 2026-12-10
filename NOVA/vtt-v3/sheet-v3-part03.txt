@@ -1,0 +1,65 @@
+
+    const parts = path.split('.');
+    let target = sheet;
+    for (const raw of parts.slice(0, -1)) {
+      const key = /^\d+$/.test(raw) ? Number(raw) : raw;
+      if (target == null || !own(target, key)) return false;
+      target = target[key];
+    }
+    const leafRaw = parts.at(-1);
+    const leaf = /^\d+$/.test(leafRaw) ? Number(leafRaw) : leafRaw;
+    if (!target || !own(target, leaf)) return false;
+    if (Object.is(target[leaf], value)) return true;
+    target[leaf] = value;
+    onChange(sheet, { path, value });
+    return true;
+  };
+
+  const onInput = event => {
+    const input = event.target.closest?.('[data-sheet-path]');
+    if (!input || !root.contains(input)) return;
+    let value = input.value;
+    if (input.type === 'number' && value !== '') value = Number(value);
+    assignPath(input.dataset.sheetPath, value);
+  };
+  const onClick = event => {
+    const button = event.target.closest?.('button');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.sheetTab) { setTab(button.dataset.sheetTab); return; }
+    if (button.hasAttribute('data-sheet-add-skill')) {
+      sheet.skills.push({ name: '', level: 0, attribute: '', extra: '' }); onChange(sheet, { path: 'skills', value: sheet.skills }); render(); setTab('skills'); return;
+    }
+    if (button.hasAttribute('data-sheet-add-item')) {
+      sheet.inventory.push({ name: '', quantity: 1, notes: '' }); onChange(sheet, { path: 'inventory', value: sheet.inventory }); render(); setTab('inventory'); return;
+    }
+    if (button.dataset.sheetRemoveSkill != null) {
+      const index = Number(button.dataset.sheetRemoveSkill); if (Number.isInteger(index) && sheet.skills[index] !== undefined) { sheet.skills.splice(index, 1); onChange(sheet, { path: 'skills', value: sheet.skills }); render(); setTab('skills'); } return;
+    }
+    if (button.dataset.sheetRemoveItem != null) {
+      const index = Number(button.dataset.sheetRemoveItem); if (Number.isInteger(index) && sheet.inventory[index] !== undefined) { sheet.inventory.splice(index, 1); onChange(sheet, { path: 'inventory', value: sheet.inventory }); render(); setTab('inventory'); } return;
+    }
+    if (button.dataset.sheetRoll != null) {
+      const index = Number(button.dataset.sheetRoll); const skill = sheet.skills[index];
+      if (skill) onRoll({ type: 'skill', index, name: skill.name ?? '', level: skill.level ?? '', attribute: skill.attribute ?? '', extra: skill.extra ?? '', sheet });
+    }
+  };
+  const onKeyDown = event => {
+    const tab = event.target.closest?.('[data-sheet-tab]');
+    if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = TABS.indexOf(tab.dataset.sheetTab);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? TABS.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+    setTab(TABS[next]); root.querySelector(`[data-sheet-tab="${TABS[next]}"]`)?.focus();
+  };
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', onInput);
+  root.addEventListener('click', onClick);
+  root.addEventListener('keydown', onKeyDown);
+  render();
+  return {
+    render,
+    setTab,
+    getSheet: () => sheet,
+    destroy() { if (destroyed) return; destroyed = true; root.removeEventListener('input', onInput); root.removeEventListener('change', onInput); root.removeEventListener('click', onClick); root.removeEventListener('keydown', onKeyDown); root.remove(); },
+  };
+}
