@@ -1,0 +1,99 @@
+> item.id === gesture.elementId);
+        if (segment) {
+          const minX = Math.min(gesture.initialX1 + ox, gesture.initialX2 + ox), maxX = Math.max(gesture.initialX1 + ox, gesture.initialX2 + ox);
+          const minY = Math.min(gesture.initialY1 + oy, gesture.initialY2 + oy), maxY = Math.max(gesture.initialY1 + oy, gesture.initialY2 + oy);
+          const shiftX = ox + (minX < 0 ? -minX : maxX > scene.width ? scene.width - maxX : 0);
+          const shiftY = oy + (minY < 0 ? -minY : maxY > scene.height ? scene.height - maxY : 0);
+          segment.x1 = gesture.initialX1 + shiftX; segment.y1 = gesture.initialY1 + shiftY;
+          segment.x2 = gesture.initialX2 + shiftX; segment.y2 = gesture.initialY2 + shiftY;
+        }
+      }
+      scene = safeScene(next); draw();
+    } else if (gesture.kind === 'pan' && gesture.moved) {
+      camera.panX += dx; camera.panY += dy; draw();
+    }
+    gesture.last = now; e.preventDefault();
+  };
+  const onPointerUp = e => {
+    const was = gesture;
+    const now = screenAt(e);
+    activePointers.delete(e.pointerId);
+    if (was?.kind === 'token' && was.tokenId && was.moved) emit(copy(scene));
+    else if ((was?.kind === 'light' || was?.kind === 'segment') && was.elementId && was.moved) emit(copy(scene));
+    else if (was?.kind === 'pan' && !was.moved && activePointers.size === 0) applyClick(screenToWorld(now, camera));
+    if (activePointers.size === 1) {
+      const [pid, p] = [...activePointers.entries()][0];
+      gesture = { kind: 'pan', pointerId: pid, start: p, last: p, moved: false };
+    } else if (!activePointers.size) gesture = null;
+    draw();
+  };
+  const onWheel = e => {
+    e.preventDefault(); const p = screenAt(e);
+    setZoomAround(camera.zoom * Math.exp(-e.deltaY * .001), p); draw();
+  };
+  const onKey = e => {
+    if (e.key === 'Escape') { wallStart = null; draw(); }
+  };
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  canvas.addEventListener('keydown', onKey);
+  const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  resizeObserver?.observe(container);
+  updateToolbar();
+  resize();
+
+  const api = {
+    render() { refresh(); draw(); },
+    resize,
+    setMode(nextMode) {
+      if (!['pan', 'token', 'select', 'light', 'wall', 'door', 'window'].includes(nextMode)) throw new TypeError(`Unknown map mode: ${nextMode}`);
+      setModeInternal(nextMode);
+    },
+    getMode: () => mode,
+    getCamera: () => ({ ...camera }),
+    setCamera(next = {}) {
+      if (Number.isFinite(next.x)) camera.x = next.x;
+      if (Number.isFinite(next.y)) camera.y = next.y;
+      if (Number.isFinite(next.zoom)) camera.zoom = clamp(next.zoom, MIN_ZOOM, MAX_ZOOM);
+      if (Number.isFinite(next.panX)) camera.panX = next.panX;
+      if (Number.isFinite(next.panY)) camera.panY = next.panY;
+      draw();
+    },
+    zoomBy(factor, screenPoint = { x: width / 2, y: height / 2 }) {
+      if (!Number.isFinite(factor) || factor <= 0) return;
+      setZoomAround(camera.zoom * factor, screenPoint); draw();
+    },
+    addLight(light) {
+      const next = copy(scene); next.lights.push({ id: id('light'), intensity: 1, ...light }); emit(next); return next.lights.at(-1).id;
+    },
+    removeLight(lightId) { const next = copy(scene); next.lights = next.lights.filter(l => l.id !== lightId); emit(next); },
+    addSegment(segment) {
+      const type = segment.type || 'wall';
+      if (!['wall', 'door', 'window'].includes(type)) throw new TypeError('Segment type must be wall, door, or window');
+      const next = copy(scene); const added = { id: id('segment'), open: false, ...segment, type }; next.segments.push(added); emit(next); return added.id;
+    },
+    deleteSegment(segmentId) { const next = copy(scene); next.segments = next.segments.filter(s => s.id !== segmentId); emit(next); },
+    setSegmentOpen(segmentId, open) {
+      const next = copy(scene); const s = next.segments.find(item => item.id === segmentId && item.type === 'door');
+      if (!s) return false; s.open = Boolean(open); emit(next); return true;
+    },
+    toggleDoor(segmentId) {
+      const s = scene.segments.find(item => item.id === segmentId && item.type === 'door');
+      return s ? api.setSegmentOpen(segmentId, !s.open) : false;
+    },
+    destroy() {
+      if (disposed) return; disposed = true;
+      if (animationFrame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      resizeObserver?.disconnect();
+      canvas.removeEventListener('pointerdown', onPointerDown); canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp); canvas.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('wheel', onWheel); canvas.removeEventListener('keydown', onKey);
+      canvas.remove(); toolbar.remove(); imageCache.clear();
+    },
+  };
+  return api;
+}
