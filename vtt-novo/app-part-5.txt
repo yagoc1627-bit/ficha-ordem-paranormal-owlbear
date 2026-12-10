@@ -4,7 +4,7 @@
     const name = $('#roomName').value.trim(); if (!name) return toast('Digite um nome de sala.');
     $('#joinRoom').disabled = true; $('#roomLog').textContent = 'Carregando Trystero…';
     try {
-      const {joinRoom} = await import('https://cdn.jsdelivr.net/npm/trystero@0.21.8/firebase/+esm');
+      const {joinRoom} = await import('https://cdn.jsdelivr.net/npm/trystero@0.21.8/mqtt/+esm');
       room = joinRoom({appId:'mesa-sombria-vtt-prototipo'}, name);
       const [send, receive] = room.makeAction('mesa'); peers = {send};
       receive((msg, peerId) => {
