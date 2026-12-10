@@ -1,0 +1,112 @@
+const MESSAGE_TYPE = 'show-v3';
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+const DICE = new Set([4, 6, 8, 10, 12, 20, 100]);
+const SAFE_MIMES = new Set([
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+  'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mp4',
+  'audio/aac', 'audio/webm', 'audio/flac', 'audio/x-m4a',
+]);
+const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${globalThis.crypto?.getRandomValues ? Array.from(globalThis.crypto.getRandomValues(new Uint32Array(2))).join('-') : 'local'}`;
+
+function unbiasedInt(max) {
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi?.getRandomValues) throw new Error('Este navegador não oferece Web Crypto para uma rolagem segura.');
+  const range = 0x100000000;
+  const limit = Math.floor(range / max) * max;
+  const word = new Uint32Array(1);
+  do cryptoApi.getRandomValues(word); while (word[0] >= limit);
+  return (word[0] % max) + 1;
+}
+
+function fileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Não foi possível ler o arquivo.'));
+    reader.onerror = () => reject(new Error('Falha ao ler o arquivo.'));
+    reader.onabort = () => reject(new Error('Leitura do arquivo cancelada.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function isAllowedDataURL(data, kind, maxBytes) {
+  if (typeof data !== 'string' || data.length > Math.ceil(maxBytes * 4 / 3) + 128) return false;
+  const match = /^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/.exec(data);
+  if (!match || !SAFE_MIMES.has(match[1])) return false;
+  return (kind === 'handout' ? match[1].startsWith('image/') : match[1].startsWith('audio/')) && match[2].length <= Math.ceil(maxBytes * 4 / 3) + 8;
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/**
+ * Instala o painel independente de apresentação/rolagens.
+ * O host deve carregar show-v3.css e fornecer send(JSON) e subscribe(callback).
+ * @returns {{destroy: Function, open: Function, close: Function, roll: Function, sendHandout: Function, sendMusic: Function}}
+ */
+export function installShow({ container, send, subscribe } = {}) {
+  if (!container || typeof container.append !== 'function') throw new TypeError('installShow precisa de um container DOM.');
+  if (typeof send !== 'function' || typeof subscribe !== 'function') throw new TypeError('installShow precisa de send(payload) e subscribe(callback).');
+
+  let destroyed = false;
+  let currentMedia = null;
+  let pendingStart = null;
+  let activeAudio = null;
+  let hideTimer = 0;
+  let unsubscribe = null;
+
+  const shell = element('section', 'show-v3');
+  shell.setAttribute('aria-label', 'Apresentação da sala');
+  const reopen = element('button', 'show-v3-reopen', 'Abrir apresentação');
+  reopen.type = 'button';
+  reopen.hidden = true;
+  const panel = element('div', 'show-v3-panel');
+  const header = element('header', 'show-v3-header');
+  const heading = element('div', 'show-v3-heading');
+  heading.append(element('strong', '', 'Apresentação da sala'), element('small', '', 'Dados visuais CSS; não simulam física real.'));
+  const closeButton = element('button', 'show-v3-close', 'Fechar');
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', 'Fechar apresentação');
+  header.append(heading, closeButton);
+  panel.append(header);
+
+  const notice = element('p', 'show-v3-notice', `Arquivos enviados como JSON P2P: imagem até 2 MB; áudio até 3 MB (o Base64 aumenta o payload). Limites reais dependem da sala/rede; teste com o grupo. Sem servidor, CDN ou armazenamento. Áudio nunca inicia sozinho: cada participante precisa tocar em “Iniciar” por restrição do navegador.`);
+  panel.append(notice);
+
+  const diceSection = element('section', 'show-v3-section');
+  diceSection.append(element('h2', '', 'Dados')); 
+  const diceControls = element('div', 'show-v3-controls');
+  const dieLabel = element('label', 'show-v3-field', 'Tipo de dado');
+  const dieSelect = element('select', '');
+  dieSelect.setAttribute('aria-label', 'Tipo de dado');
+  for (const sides of [4, 6, 8, 10, 12, 20, 100]) {
+    const opt = element('option', '', `d${sides}`);
+    opt.value = String(sides);
+    dieSelect.append(opt);
+  }
+  dieLabel.append(dieSelect);
+  const countLabel = element('label', 'show-v3-field', 'Quantidade');
+  const countInput = element('input', '');
+  countInput.type = 'number';
+  countInput.min = '1';
+  countInput.max = '8';
+  countInput.step = '1';
+  countInput.value = '1';
+  countInput.inputMode = 'numeric';
+  countLabel.append(countInput);
+  const rollButton = element('button', 'show-v3-button show-v3-primary', 'Rolar e mostrar');
+  rollButton.type = 'button';
+  diceControls.append(dieLabel, countLabel, rollButton);
+  diceSection.append(diceControls);
+  const diceStage = element('div', 'show-v3-dice-stage');
+  diceStage.setAttribute('aria-live', 'polite');
+  diceStage.append(element('p', 'show-v3-empty', 'Escolha o dado e role para revelar os resultados.'));
+  diceSection.append(diceStage);
+  panel.append(diceSection);
+
+  const mediaSection = element('section', 'show-v3-section');
+  mediaSection.append(el
