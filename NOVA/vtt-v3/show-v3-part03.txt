@@ -1,0 +1,84 @@
+ = 'button';
+    actions.append(play, pause);
+    mediaDisplay.append(audio, actions);
+    play.addEventListener('click', async () => {
+      const offset = pendingStart?.trackId === item.id ? pendingStart.offset : 0;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Math.min(Math.max(0, offset), audio.duration);
+      try {
+        await audio.play();
+        play.textContent = 'Reiniciar / acompanhar';
+        announce('Áudio iniciado neste dispositivo. O início nos outros aparelhos é manual e pode ter atraso.');
+        void transmit('music-play', { trackId: item.id, offset: audio.currentTime, at: Date.now() });
+      } catch {
+        announce('O navegador bloqueou o áudio. Toque novamente em “Iniciar áudio”.');
+      }
+    });
+    pause.addEventListener('click', () => {
+      audio.pause();
+      announce('Áudio pausado neste dispositivo; pedido de pausa enviado à sala.');
+      void transmit('music-pause', { trackId: item.id, at: Date.now() });
+    });
+  }
+
+  async function sendFile(file, kind) {
+    if (!file) return null;
+    const max = kind === 'handout' ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
+    if (!SAFE_MIMES.has(file.type) || (kind === 'handout' ? !file.type.startsWith('image/') : !file.type.startsWith('audio/'))) {
+      announce('Formato não aceito. Use imagem PNG/JPEG/WebP/GIF ou áudio comum (MP3, OGG, WAV, MP4/AAC, WebM, FLAC).');
+      return null;
+    }
+    if (file.size <= 0 || file.size > max) {
+      announce(`${file.name}: limite de ${kind === 'handout' ? '2 MB' : '3 MB'}. P2P não é CDN; arquivos grandes costumam falhar.`);
+      return null;
+    }
+    try {
+      const item = { id: uid(), kind, name: String(file.name || (kind === 'handout' ? 'Handout' : 'Música')).slice(0, 180), mime: file.type, size: file.size, data: await fileToDataURL(file) };
+      showMedia(item);
+      const sent = await transmit(kind, item);
+      announce(sent ? `${kind === 'handout' ? 'Handout mostrado' : 'Música enviada'}: ${item.name}.` : 'Arquivo carregado localmente, mas o envio falhou.');
+      return item;
+    } catch (error) {
+      announce(error?.message || 'Não foi possível carregar o arquivo.');
+      return null;
+    }
+  }
+  imageInput.addEventListener('change', () => { imageSend.disabled = !imageInput.files?.[0]; if (imageInput.files?.[0]) mediaStatus.textContent = `Selecionado: ${imageInput.files[0].name} · ${formatBytes(imageInput.files[0].size)}`; });
+  audioInput.addEventListener('change', () => { audioSend.disabled = !audioInput.files?.[0]; if (audioInput.files?.[0]) mediaStatus.textContent = `Selecionado: ${audioInput.files[0].name} · ${formatBytes(audioInput.files[0].size)}. Cada pessoa inicia o áudio por toque.`; });
+  imageSend.addEventListener('click', async () => { imageSend.disabled = true; try { await sendFile(imageInput.files?.[0], 'handout'); } finally { imageSend.disabled = !imageInput.files?.[0]; } });
+  audioSend.addEventListener('click', async () => { audioSend.disabled = true; try { await sendFile(audioInput.files?.[0], 'music'); } finally { audioSend.disabled = !audioInput.files?.[0]; } });
+
+  function onMessage(message) {
+    if (destroyed || !message || message.type !== MESSAGE_TYPE) return;
+    const { kind, payload } = message;
+    if (!payload || typeof payload !== 'object') return;
+    if (kind === 'dice') {
+      const sides = Number(payload.sides), results = payload.results;
+      if (!DICE.has(sides) || !Array.isArray(results) || results.length < 1 || results.length > 8 || results.some(n => !Number.isInteger(n) || n < 1 || n > sides)) return;
+      renderDice(sides, results, true);
+      announce(`Rolagem recebida: d${sides} → ${results.join(', ')}.`);
+      return;
+    }
+    if ((kind === 'handout' || kind === 'music') && isAllowedDataURL(payload.data, kind, kind === 'handout' ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES) && typeof payload.name === 'string' && payload.name.length <= 180 && typeof payload.id === 'string') {
+      const size = Number(payload.size);
+      if (!Number.isInteger(size) || size <= 0 || size > (kind === 'handout' ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES)) return;
+      showMedia({ id: payload.id, kind, name: payload.name, mime: payload.mime, size, data: payload.data, remote: true });
+      announce(`${kind === 'handout' ? 'Handout' : 'Música'} recebido: ${payload.name}.`);
+      return;
+    }
+    if (kind === 'music-play' && typeof payload.trackId === 'string' && Number.isFinite(payload.offset) && currentMedia?.kind === 'music' && currentMedia.id === payload.trackId) {
+      pendingStart = { trackId: payload.trackId, offset: Math.max(0, payload.offset) };
+      const button = mediaDisplay.querySelector('button');
+      if (button) button.textContent = 'Começar junto (toque)';
+      announce('Pedido de início recebido. Toque em “Começar junto” neste aparelho; não há autoplay.');
+      return;
+    }
+    if (kind === 'music-pause' && typeof payload.trackId === 'string' && currentMedia?.kind === 'music' && currentMedia.id === payload.trackId) {
+      activeAudio?.pause();
+      announce('A música foi pausada por outro participante.');
+    }
+  }
+
+  try {
+    const subscription = subscribe(onMessage);
+    if (typeof subscription === 'function') unsubscribe = subscription;
+    else if (subscription && typeof subscription.unsubscribe === 'function') unsubscribe = () => subscription.uns

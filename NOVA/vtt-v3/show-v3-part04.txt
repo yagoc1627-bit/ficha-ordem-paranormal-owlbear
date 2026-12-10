@@ -1,0 +1,30 @@
+ubscribe();
+  } catch (error) {
+    announce(`Não foi possível ouvir a sala: ${error?.message || 'falha ao assinar mensagens'}.`);
+  }
+
+  function close() { panel.hidden = true; reopen.hidden = false; }
+  function open() { panel.hidden = false; reopen.hidden = true; }
+  closeButton.addEventListener('click', close);
+  reopen.addEventListener('click', open);
+
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    clearTimeout(hideTimer);
+    try { unsubscribe?.(); } catch { /* limpeza best-effort */ }
+    if (activeAudio) { activeAudio.pause(); activeAudio.removeAttribute('src'); activeAudio.load(); }
+    shell.remove();
+  }
+
+  return {
+    destroy, open, close, roll,
+    sendHandout: file => sendFile(file, 'handout'),
+    sendMusic: file => sendFile(file, 'music'),
+  };
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
