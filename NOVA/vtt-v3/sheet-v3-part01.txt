@@ -1,0 +1,51 @@
+/* Independent, dependency-free editable character sheet for a static VTT. */
+const TABS = ['profile', 'skills', 'inventory', 'chat'];
+const TAB_LABELS = { profile: 'Perfil', skills: 'Perícias', inventory: 'Mochila', chat: 'Chat' };
+const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const asText = value => value == null ? '' : String(value);
+const asArray = value => Array.isArray(value) ? value : [];
+
+function ensureSheet(raw) {
+  const sheet = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  sheet.name ??= '';
+  sheet.vocation ??= '';
+  sheet.profile ??= '';
+  sheet.level ??= 1;
+  sheet.status = sheet.status && typeof sheet.status === 'object' ? sheet.status : {};
+  for (const key of ['life', 'pd']) {
+    sheet.status[key] = sheet.status[key] && typeof sheet.status[key] === 'object' ? sheet.status[key] : {};
+    sheet.status[key].current ??= 0;
+    sheet.status[key].max ??= 0;
+  }
+  sheet.attributes = sheet.attributes && typeof sheet.attributes === 'object' ? sheet.attributes : {};
+  for (const key of ['physical', 'mental', 'emotion']) sheet.attributes[key] ??= 0;
+  sheet.skills = asArray(sheet.skills);
+  sheet.inventory = asArray(sheet.inventory);
+  sheet.chat = asArray(sheet.chat);
+  return sheet;
+}
+
+function field(label, path, value, { type = 'text', hint = '', wide = false } = {}) {
+  const id = `sheet-${path.replace(/[^a-z0-9_-]/gi, '-')}`;
+  return `<label class="vtt-sheet-field${wide ? ' is-wide' : ''}" for="${escapeHtml(id)}"><span>${escapeHtml(label)}</span><input id="${escapeHtml(id)}" data-sheet-path="${escapeHtml(path)}" type="${type}" value="${escapeHtml(value)}"${hint ? ` aria-label="${escapeHtml(label)}" placeholder="${escapeHtml(hint)}"` : ''}></label>`;
+}
+
+function textArea(label, path, value, hint = '') {
+  const id = `sheet-${path.replace(/[^a-z0-9_-]/gi, '-')}`;
+  return `<label class="vtt-sheet-field is-wide" for="${escapeHtml(id)}"><span>${escapeHtml(label)}</span><textarea id="${escapeHtml(id)}" data-sheet-path="${escapeHtml(path)}" rows="3"${hint ? ` placeholder="${escapeHtml(hint)}"` : ''}>${escapeHtml(value)}</textarea></label>`;
+}
+
+function renderProfile(sheet) {
+  const statusCard = (key, label) => `<article class="vtt-sheet-resource"><h3>${label}</h3><div class="vtt-sheet-resource-fields">${field('Atual', `status.${key}.current`, sheet.status[key].current, { type: 'number' })}${field('Máximo', `status.${key}.max`, sheet.status[key].max, { type: 'number' })}</div></article>`;
+  const attrs = [['physical', 'Físico'], ['mental', 'Mente'], ['emotion', 'Emoção']].map(([key, label]) => `<label class="vtt-sheet-attribute"><span>${label}</span><input type="number" data-sheet-path="attributes.${key}" value="${escapeHtml(sheet.attributes[key])}" aria-label="${label}"></label>`).join('');
+  return `<section class="vtt-sheet-panel" data-sheet-panel="profile" aria-labelledby="sheet-profile-title"><div class="vtt-sheet-profile-head"><div class="vtt-sheet-avatar" aria-hidden="true">✦</div><div class="vtt-sheet-identity"><p class="vtt-sheet-eyebrow">FICHA DE PERSONAGEM</p><h2 id="sheet-profile-title">${escapeHtml(sheet.name || 'Novo personagem')}</h2><p>${escapeHtml(sheet.vocation || 'Vocação não definida')} <span aria-hidden="true">·</span> Nível ${escapeHtml(sheet.level)}</p></div><span class="vtt-sheet-level-badge">NV ${escapeHtml(sheet.level)}</span></div><div class="vtt-sheet-grid">${field('Nome', 'name', sheet.name, { hint: 'Nome do personagem' })}${field('Vocação', 'vocation', sheet.vocation, { hint: 'Vocação' })}${field('Nível', 'level', sheet.level, { type: 'number' })}${textArea('Perfil', 'profile', sheet.profile, 'Uma breve descrição')}</div><div class="vtt-sheet-section-title"><h3>Status</h3><span>Valores editáveis</span></div><div class="vtt-sheet-resources">${statusCard('life', 'Vida')}${statusCard('pd', 'PD')}</div><div class="vtt-sheet-section-title"><h3>Atributos</h3><span>Valores editáveis</span></div><div class="vtt-sheet-attributes">${attrs}</div></section>`;
+}
+
+function renderSkills(sheet) {
+  const rows = sheet.skills.map((skill, index) => {
+    const item = skill && typeof skill === 'object' ? skill : { name: asText(skill), level: '', attribute: '', extra: '' };
+    if (skill !== item) sheet.skills[index] = item;
+    return `<article class="vtt-sheet-skill"><div class="vtt-sheet-skill-top"><label class="vtt-sheet-field"><span>Perícia</span><input data-sheet-path="skills.${index}.name" value="${escapeHtml(item.name)}" aria-label="Nome da perícia ${index + 1}"></label><button class="vtt-sheet-roll" type="button" data-sheet-roll="${index}" aria-label="Solicitar rolagem de ${escapeHtml(item.name || 'perícia')}">Rolar</button></div><div class="vtt-sheet-skill-fields">${field('Nível', `skills.${index}.level`, item.level, { type: 'number' })}${field('Atributo', `skills.${index}.attribute`, item.attribute, { hint: 'Ex.: Físico' })}${field('Extra', `skills.${index}.extra`, item.extra, { hint: 'Bônus/nota' })}<button class="vtt-sheet-remove" type="button" data-sheet-remove-skill="${index}" aria-label="Remover ${escapeHtml(item.name || 'perícia')}">Remover</button></div></article>`;
+  }).join('');
+  return `<section class="vtt-sheet-panel" data-s
