@@ -1,0 +1,110 @@
+ingClientRect();
+    return screenToWorld({ x: event.clientX - r.left, y: event.clientY - r.top }, camera);
+  };
+  const screenAt = (event) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: event.clientX - r.left, y: event.clientY - r.top };
+  };
+  const tokenAt = p => {
+    for (let i = scene.tokens.length - 1; i >= 0; i--) {
+      const t = scene.tokens[i];
+      const radius = Math.max(12, finite(t.radius, finite(t.size, 42) / 2));
+      if (Math.hypot(p.x - finite(t.x), p.y - finite(t.y)) <= radius) return t;
+    }
+    return null;
+  };
+  const elementAt = screenPoint => {
+    let best = null;
+    const consider = (kind, item, distance, tolerance) => {
+      if (distance <= tolerance && (!best || distance < best.distance)) best = { kind, item, distance };
+    };
+    for (let i = scene.lights.length - 1; i >= 0; i--) {
+      const light = scene.lights[i]; const p = worldToScreen({ x: finite(light.x), y: finite(light.y) }, camera);
+      consider('light', light, Math.hypot(screenPoint.x - p.x, screenPoint.y - p.y), Math.max(13, 11 * camera.zoom));
+    }
+    for (let i = scene.segments.length - 1; i >= 0; i--) {
+      const segment = scene.segments[i];
+      const a = worldToScreen({ x: finite(segment.x1), y: finite(segment.y1) }, camera);
+      const b = worldToScreen({ x: finite(segment.x2), y: finite(segment.y2) }, camera);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const t = clamp(((screenPoint.x - a.x) * dx + (screenPoint.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const distance = Math.hypot(screenPoint.x - (a.x + t * dx), screenPoint.y - (a.y + t * dy));
+      consider('segment', segment, distance, Math.max(12, finite(segment.lineWidth, 5) * camera.zoom / 2 + 7));
+    }
+    return best && { kind: best.kind, id: best.item.id };
+  };
+  const isGif = src => typeof src === 'string' && (/^data:image\/gif/i.test(src) || /\.gif(?:[?#]|$)/i.test(src));
+  const sceneHasGif = () => {
+    const sources = [scene.background?.src, ...scene.images.map(item => item?.src || item?.dataUrl), ...scene.tokens.map(item => item?.src || item?.dataUrl)];
+    return sources.some(isGif);
+  };
+  const animateGif = () => {
+    if (animationFrame !== null || typeof requestAnimationFrame !== 'function') return;
+    const tick = () => {
+      animationFrame = null;
+      if (disposed || !sceneHasGif()) return;
+      draw();
+      animationFrame = requestAnimationFrame(tick);
+    };
+    animationFrame = requestAnimationFrame(tick);
+  };
+  const loadImage = src => {
+    if (!src || typeof src !== 'string') return null;
+    if (imageCache.has(src)) return imageCache.get(src);
+    const img = new Image();
+    const entry = { img, ready: false, failed: false };
+    imageCache.set(src, entry);
+    img.onload = () => { entry.ready = true; if (!disposed) { draw(); if (isGif(src)) animateGif(); } };
+    img.onerror = () => { entry.failed = true; notify?.('Map image could not be loaded.'); };
+    img.src = src;
+    return entry;
+  };
+
+  function drawBase() {
+    ctx.save();
+    ctx.fillStyle = typeof scene.background === 'string' ? scene.background : '#15171b';
+    ctx.fillRect(0, 0, width, height);
+    if (scene.background && typeof scene.background === 'object' && scene.background.src) {
+      drawImageLayer(scene.background, true);
+    }
+    for (const layer of scene.images) drawImageLayer(layer, false);
+    ctx.restore();
+  }
+  function drawImageLayer(layer, background) {
+    const entry = loadImage(layer.src || layer.dataUrl);
+    if (!entry?.ready) return;
+    const x = finite(layer.x), y = finite(layer.y);
+    const w = Math.max(1, finite(layer.width, scene.width));
+    const h = Math.max(1, finite(layer.height, scene.height));
+    const p = worldToScreen({ x, y }, camera);
+    ctx.save();
+    ctx.globalAlpha = clamp(finite(layer.opacity, 1), 0, 1);
+    if (background) ctx.drawImage(entry.img, p.x, p.y, w * camera.zoom, h * camera.zoom);
+    else ctx.drawImage(entry.img, p.x, p.y, w * camera.zoom, h * camera.zoom);
+    ctx.restore();
+  }
+  function drawGrid() {
+    const grid = scene.grid;
+    const step = finite(grid.size, 50);
+    if (!grid.enabled || step <= 0) return;
+    const a = screenToWorld({ x: 0, y: 0 }, camera), b = screenToWorld({ x: width, y: height }, camera);
+    const left = Math.max(0, Math.floor(Math.min(a.x, b.x) / step) * step);
+    const right = Math.min(scene.width, Math.ceil(Math.max(a.x, b.x) / step) * step);
+    const top = Math.max(0, Math.floor(Math.min(a.y, b.y) / step) * step);
+    const bottom = Math.min(scene.height, Math.ceil(Math.max(a.y, b.y) / step) * step);
+    const count = Math.ceil((right - left) / step) + Math.ceil((bottom - top) / step);
+    if (count > 500) return;
+    ctx.save();
+    ctx.strokeStyle = grid.color || '#fff';
+    ctx.globalAlpha = clamp(finite(grid.opacity, .16), 0, 1);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = left; x <= right; x += step) { const p = worldToScreen({ x, y: 0 }, camera).x; ctx.moveTo(p, 0); ctx.lineTo(p, height); }
+    for (let y = top; y <= bottom; y += step) { const p = worldToScreen({ x: 0, y }, camera).y; ctx.moveTo(0, p); ctx.lineTo(width, p); }
+    ctx.stroke(); ctx.restore();
+  }
+  function drawLighting() {
+    if (!scene.lights.length) return;
+    const overlay = lightCanvas;
+    if (overlay.width !== canvas.width || overlay.height !== canvas.height) {
+      overlay.width = canvas.width; ove
