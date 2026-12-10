@@ -1,0 +1,38 @@
+/* Styles are fully scoped to the independent compendium mount. */
+.ovtt-compendio {
+  --ovtt-comp-bg: var(--background-primary, #17181c);
+  --ovtt-comp-panel: var(--background-secondary, #22242b);
+  --ovtt-comp-text: var(--text-normal, #ececf0);
+  --ovtt-comp-muted: var(--text-muted, #aaaeba);
+  --ovtt-comp-accent: var(--interactive-accent, #b88a58);
+  color: var(--ovtt-comp-text);
+  background: var(--ovtt-comp-bg);
+  padding: 1rem;
+  border-radius: 12px;
+  font-size: var(--font-text-size, 14px);
+}
+.ovtt-compendio *, .ovtt-compendio *::before, .ovtt-compendio *::after { box-sizing: border-box; }
+.ovtt-compendio__header h2 { margin: 0 0 .25rem; }
+.ovtt-compendio__header p, .ovtt-compendio__count { margin: .25rem 0 .75rem; color: var(--ovtt-comp-muted); }
+.ovtt-compendio__notice { font-size: .92em; }
+.ovtt-compendio__controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, .45fr); gap: .5rem; }
+.ovtt-compendio__search, .ovtt-compendio__category {
+  min-width: 0; width: 100%; padding: .65rem .75rem; border-radius: 8px;
+  color: var(--ovtt-comp-text); background: var(--ovtt-comp-panel); border: 1px solid var(--background-modifier-border, #454751);
+}
+.ovtt-compendio__columns { display: grid; grid-template-columns: minmax(12rem, .85fr) minmax(0, 1.5fr); gap: .75rem; align-items: start; }
+.ovtt-compendio__results, .ovtt-compendio__detail { min-width: 0; max-height: 65vh; overflow: auto; border: 1px solid var(--background-modifier-border, #454751); border-radius: 9px; background: var(--ovtt-comp-panel); }
+.ovtt-compendio__results { padding: .35rem; }
+.ovtt-compendio__entry { display: flex; flex-direction: column; gap: .2rem; width: 100%; text-align: left; padding: .65rem; border: 0; border-bottom: 1px solid var(--background-modifier-border, #454751); border-radius: 6px; color: var(--ovtt-comp-text); background: transparent; cursor: pointer; }
+.ovtt-compendio__entry:hover, .ovtt-compendio__entry:focus-visible { background: color-mix(in srgb, var(--ovtt-comp-accent) 20%, transparent); outline-color: var(--ovtt-comp-accent); }
+.ovtt-compendio__entry-meta, .ovtt-compendio__tag, .ovtt-compendio__attribution { color: var(--ovtt-comp-muted); font-size: .85em; }
+.ovtt-compendio__detail { padding: .8rem; }
+.ovtt-compendio__detail h3 { margin: .1rem 0 .3rem; }
+.ovtt-compendio__body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.5; color: var(--ovtt-comp-text); }
+.ovtt-compendio__empty { padding: .6rem; color: var(--ovtt-comp-muted); }
+.ovtt-compendio__attribution { display: block; margin-top: .75rem; }
+@media (max-width: 700px) {
+  .ovtt-compendio__controls { grid-template-columns: 1fr; }
+  .ovtt-compendio__columns { grid-template-columns: 1fr; }
+  .ovtt-compendio__results, .ovtt-compendio__detail { max-height: 42vh; }
+}
