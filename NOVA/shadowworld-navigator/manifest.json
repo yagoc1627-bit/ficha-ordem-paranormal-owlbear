@@ -1,0 +1,15 @@
+{
+  "name": "ShadowWorld Navigator",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "author": "Yago",
+  "description": "Navegação hierárquica compartilhada de destinos para Owlbear Rodeo.",
+  "icon": "./icon.svg",
+  "action": {
+    "title": "ShadowWorld Navigator",
+    "icon": "./icon.svg",
+    "popover": "./",
+    "height": 700,
+    "width": 360
+  }
+}
